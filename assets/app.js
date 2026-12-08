@@ -633,7 +633,7 @@ const GORROS = {
   'assets/supervisores/diego-lins.jpg': [21.3, -13.0, 68.2, 12],
   'assets/supervisores/enaila-rocha.jpg': [8.5, -54.2, 94.9, 12],
   'assets/supervisores/mateus-sales.jpg': [16.7, -30, 74, 8],
-  'assets/supervisores/rafael-ferraz.jpg': [22, -15, 62, 4]
+  'assets/supervisores/rafael-ferraz.jpg': [26, -20, 60, 14]
 };
 function pintarAvatar(av, l) {
   const foto = l.foto && !fotosRuins.has(l.foto) ? l.foto : '';
