@@ -2,13 +2,14 @@
    Natal Embracon (dezembro)
    Liga com config.campanha = "natal" no data/ranking.json (o painel marca <html data-campanha="natal">).
    Os temas claro e vermelho continuam valendo. O Natal entra por cima:
-   pisca-pisca no alto da tela, guirlanda coroando o placar, bola de Natal pendurada,
-   neve caindo atrás dos cartões e contagem até o dia 25 na faixa.
-   As peças fotográficas (guirlanda e bola) ficam em assets/natal/; os flocos são vetor (app.js).
+   pisca-pisca no alto da tela, guirlanda coroando o placar, árvores de Natal nas laterais do telão,
+   neve caindo atrás dos cartões, neve na troca de tela, flocos no confete e contagem até o dia 25 na faixa.
+   Nada de cartão preto: no Natal o que era preto vira crimson (vermelho veludo).
+   As peças fotográficas (guirlanda, árvore e bola) ficam em assets/natal/; os flocos são vetor (app.js).
    Tudo anda só com transform e opacity, para rodar leve na TV.
    ========================================================================== */
 
-.nt-load,.nt-marca,.nt-guirlanda,.nt-neve,.nt-luzes,.nt-selo{display:none}
+.nt-load,.nt-marca,.nt-guirlanda,.nt-neve,.nt-luzes,.nt-arvores{display:none}
 
 :root[data-campanha="natal"]{
   --nt-carmim:#A3101A;      /* crimson: o vermelho fundo do veludo */
@@ -75,16 +76,6 @@
   letter-spacing:.02em;color:transparent;-webkit-text-stroke:2px rgba(163,16,26,.07);pointer-events:none;user-select:none}
 :root[data-campanha="natal"][data-tema="vermelho"] .placar>.nt-marca{-webkit-text-stroke-color:rgba(255,255,255,.09)}
 
-/* ---------- bola de Natal pendurada (posição acertada pelo app.js, igual à etiqueta da Black) ---------- */
-:root[data-campanha="natal"] .nt-selo{display:grid;justify-items:center;position:fixed;z-index:9;top:0;left:var(--bf-x,auto);right:var(--bf-dir,auto);width:8.2rem;pointer-events:none;
-  transform-origin:50% 0;transform:scale(var(--bf-escala,1));animation:nt-balanca 5.5s ease-in-out infinite}
-.nt-bola{display:block;width:100%;aspect-ratio:444/757;background:url("natal/bola.webp") center top/contain no-repeat;
-  filter:drop-shadow(0 1rem 1.1rem rgba(70,6,12,.35))}
-.nt-sub{margin-top:-.35rem;padding:.42rem .8rem .46rem;border-radius:999px;background:var(--nt-carmim);color:#FFFFFF;white-space:nowrap;
-  font:800 .74rem/1 var(--display);font-stretch:88%;letter-spacing:.04em;box-shadow:0 .5rem 1rem -.3rem rgba(70,6,12,.5)}
-:root[data-campanha="natal"][data-tema="vermelho"] .nt-sub{background:#FFFFFF;color:var(--nt-carmim)}
-@keyframes nt-balanca{0%,100%{rotate:-2.4deg}50%{rotate:2.4deg}}
-
 /* ---------- abertura ---------- */
 :root[data-campanha="natal"] .nt-load{display:inline-flex;align-items:baseline;gap:.4rem;margin:.9rem 0 0;padding:.5rem 1rem;background:var(--nt-carmim);color:#FFFFFF;border-radius:999px;
   font:800 .9rem/1 var(--display);font-stretch:88%;letter-spacing:.06em;animation:tag .9s var(--ease) 1.7s both}
@@ -106,10 +97,62 @@
 :root[data-campanha="natal"][data-tema="vermelho"] .tarja.nt .tarja-valor{color:#FFFFFF}
 :root[data-campanha="natal"] .tarja.nt .tarja-foto{background:var(--nt-carmim) url("natal/bola.webp") center 30%/62% auto no-repeat}
 
-@media (max-width:991px){
-  :root[data-campanha="natal"] .nt-selo{width:5.6rem}
-}
 @media (prefers-reduced-motion:reduce){
-  :root[data-campanha="natal"] :is(.nt-selo,.nt-lamp){animation:none!important}
+  :root[data-campanha="natal"] .nt-lamp{animation:none!important}
   :root[data-campanha="natal"] .nt-neve{display:none}
 }
+
+/* ---------- árvores de Natal nas laterais (o espaço vazio dos lados do telão) ---------- */
+@media (min-width:1440px){
+  :root[data-campanha="natal"] .nt-arvores{display:block;position:fixed;inset:0 0 var(--faixa-h);z-index:0;pointer-events:none}
+  .nt-arvore{position:absolute;bottom:-.4rem;width:clamp(11rem,calc((100vw - 82rem) / 2 + 3.5rem),24rem);aspect-ratio:767/1399;
+    background:url("natal/arvore.webp") center bottom/contain no-repeat;filter:drop-shadow(0 1.2rem 1.6rem rgba(70,6,12,.25));
+    transform-origin:50% 100%;animation:nt-arv-entra 1.4s var(--ease) .4s both}
+  .nt-arv-e{left:-1.2rem}
+  .nt-arv-d{right:-1.2rem;scale:-1 1}
+  html.tv .nt-arvore{width:clamp(10rem,calc((100vw - 82rem * 1.18) / 2 + 4rem),22rem)}
+  /* brilho que corre pelas luzinhas da árvore */
+  .nt-arvore::after{content:"";position:absolute;inset:8% 14% 22%;background:radial-gradient(circle,rgba(255,236,190,.55),transparent 60%);
+    mix-blend-mode:screen;opacity:0;animation:nt-arv-luz 4.5s ease-in-out infinite}
+  .nt-arv-d::after{animation-delay:-2.2s}
+}
+@keyframes nt-arv-entra{from{opacity:0;transform:translateY(2rem) scale(.94)}to{opacity:1;transform:none}}
+@keyframes nt-arv-luz{0%,100%{opacity:0}50%{opacity:.55}}
+
+/* ---------- nada de preto: o que era preto vira crimson ---------- */
+:root[data-campanha="natal"]{
+  --selo-faixa:var(--nt-carmim);
+  --cf-1:#ED1C24; --cf-2:#FFFFFF; --cf-3:#D6B26A;
+  --pd2-bg:var(--nt-carmim); --pd2-fg:#FFFFFF;
+  --cat-2:#C9A24A;
+}
+:root[data-campanha="natal"][data-tema="vermelho"]{--cat-2:#F2D28A;--cf-1:#FFFFFF;--cf-2:#FFD3D5;--cf-3:#F2D28A;--selo-faixa:var(--nt-carmim-2)}
+:root[data-campanha="natal"] .g-card{background:url("natal/canto.webp") right -1.4rem top -1.6rem/clamp(5.5rem,7vw,7.5rem) no-repeat,
+  radial-gradient(120% 140% at 100% 0,#D11A24 0,#A3101A 46%,#7E0B14 100%);border-color:rgba(255,255,255,.3)}
+:root[data-campanha="natal"] :is(.dir-card,.dir-card.dir-grande){background:url("natal/canto.webp") right -1.4rem top -1.8rem/clamp(6rem,8vw,8.5rem) no-repeat,
+  radial-gradient(120% 140% at 0% 0%,#D11A24 0%,#A3101A 50%,#7E0B14 100%);color:#FFFFFF}
+:root[data-campanha="natal"] .dir-av{border-color:#7E0B14;background:#8E0C15;box-shadow:0 0 0 3px #FFFFFF}
+:root[data-campanha="natal"] :is(.dir-rot,.dir-cotas){color:#FFD3D5}
+:root[data-campanha="natal"] .dir-mao{color:#FFFFFF}
+:root[data-campanha="natal"] .eqc-li{background:linear-gradient(120deg,#B8121C,#8E0C15);border-color:rgba(255,255,255,.3)}
+:root[data-campanha="natal"] .eqc-li.lider{border-color:#FFFFFF;box-shadow:0 0 18px rgba(255,255,255,.35)}
+:root[data-campanha="natal"] .eqc-av{border-color:#8E0C15;box-shadow:0 0 0 3px #FFFFFF}
+:root[data-campanha="natal"] :is(.ho-tipo.ho-auto,.ct-auto){background:var(--nt-carmim);color:#FFFFFF}
+:root[data-campanha="natal"] .tarja.virou .tarja-rot{background:var(--nt-carmim);color:#FFFFFF}
+:root[data-campanha="natal"] .mu-card::after{background:linear-gradient(to top,rgba(110,10,18,.88),rgba(110,10,18,0))}
+/* enfeite de azevinho no canto dos cartões de destaque */
+:root[data-campanha="natal"] :is(.mu-cab,.te-sup){background-image:url("natal/canto.webp");background-position:right -1.2rem top -1.4rem;background-size:clamp(6rem,8vw,8.5rem);background-repeat:no-repeat}
+
+/* ---------- troca de tela: cortina de veludo crimson com neve ---------- */
+:root[data-campanha="natal"] .cortina{--cortina-bg:radial-gradient(120% 90% at 30% 20%,#D11A24 0%,#A3101A 48%,#6E0A12 100%);--voo-cor:rgba(255,255,255,.26);color:#FFFFFF;--mao-cor:#FFFFFF}
+:root[data-campanha="natal"] .cortina-folha{background:var(--cortina-bg)}
+:root[data-campanha="natal"] .cortina-rot{color:#FFD3D5}
+:root[data-campanha="natal"] .cortina-anel{border-color:#FFFFFF}
+:root[data-campanha="natal"] .nt-neve-cortina{display:block;position:absolute;inset:0;z-index:0;--nt-floco:rgba(255,255,255,.8);--nt-ponto:rgba(255,255,255,.7)}
+.cortina-in{z-index:1}
+:root[data-campanha="natal"] .load-lamina{background:var(--nt-carmim)}
+
+/* ---------- confete do Natal: flocos de neve no meio dos papéis e das mãozinhas ---------- */
+.cf-floco{display:block;aspect-ratio:1}
+.cf-floco svg{display:block;width:100%;height:100%;fill:var(--cf-cor);stroke:var(--cf-cor);stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 3px rgba(255,255,255,.5))}

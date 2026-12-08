@@ -1737,7 +1737,7 @@ function cortina(titulo, rapida, noMeio, noFim) {
   const c = $('cortina'), corte = 'cubic-bezier(.7,0,.2,1)', folha = $('cortina-folha');
   const F = x => ({ transform: 'translateX(' + x + ') skewX(-24deg)' });
   c.getAnimations({ subtree: true }).forEach(a => a.cancel());
-  $('cortina-rot').textContent = 'Franquia ' + state.config.unidade;
+  $('cortina-rot').textContent = (ehNatal() ? 'Feliz Natal · ' : '') + 'Franquia ' + state.config.unidade;
   const tit = $('cortina-tit'); tit._texto = null; tit.textContent = ''; trocar(tit, titulo);
   c.hidden = false;
   maoVai($('cortina-mao'));
@@ -1763,9 +1763,10 @@ function chuva(x, y, n, forca) {
   if (semMovimento || document.hidden) return;
   const camada = $('chuva'), cores = ['var(--cf-1)', 'var(--cf-2)', 'var(--cf-3)'], f = forca || 1;
   for (let i = 0; i < n; i++) {
-    const ehMao = Math.random() < .34, cor = cores[i % 3];
-    const p = ehMao ? maoEl('cf-mao') : el('i', { class: 'cf-papel' });
-    if (ehMao) { p.style.width = (14 + Math.random() * 18).toFixed(0) + 'px'; p.style.setProperty('--mao-cor', cor); }
+    const sorte = Math.random(), ehFloco = ehNatal() && sorte < .5, ehMao = !ehFloco && sorte < (ehNatal() ? .66 : .34), cor = cores[i % 3];
+    const p = ehFloco ? el('i', { class: 'cf-floco' }) : ehMao ? maoEl('cf-mao') : el('i', { class: 'cf-papel' });
+    if (ehFloco) { p.innerHTML = floco(i); p.style.width = (16 + Math.random() * 20).toFixed(0) + 'px'; p.style.setProperty('--cf-cor', cor); }
+    else if (ehMao) { p.style.width = (14 + Math.random() * 18).toFixed(0) + 'px'; p.style.setProperty('--mao-cor', cor); }
     else { p.style.background = cor; if (Math.random() < .4) p.style.borderRadius = '50%'; }
     camada.append(p);
     const ang = (-90 + (Math.random() - .5) * 120) * Math.PI / 180, vel = f * (180 + Math.random() * 340);
@@ -2209,7 +2210,7 @@ function aplicarCampanha() {
 }
 /* etiqueta da Black: fica presa no alto da tela; a posição sai do topo da página (nome da franquia e botões) */
 function posicionarEtiqueta() {
-  const s = ehBlack() ? $('bf-selo') : ehNatal() ? $('nt-selo') : null;
+  const s = ehBlack() ? $('bf-selo') : null;
   if (!s) return;
   s.style.setProperty('--bf-escala', 1);
   const w = s.offsetWidth || 150;
@@ -2270,7 +2271,8 @@ function encherNeve(box, qtd) {
 function montarNatal() {
   if (montarNatal.feito) return;
   montarNatal.feito = true;
-  encherNeve($('nt-neve'), semMovimento ? 0 : innerWidth < 700 ? 26 : 54);
+  encherNeve($('nt-neve'), semMovimento ? 0 : innerWidth < 700 ? 30 : 84);
+  encherNeve($('nt-neve-cortina'), semMovimento ? 0 : innerWidth < 700 ? 24 : 60);
   const luzes = $('nt-luzes');
   if (luzes && !luzes.childElementCount) {
     /* fio do pisca-pisca: catenárias entre ganchos; lâmpadas penduradas no ponto mais baixo de cada arco e entre eles */

@@ -127,8 +127,8 @@ html:not(.tv) .tn-prog{display:none}
 .pd-pessoa{position:relative;display:grid;justify-items:center;gap:.15rem;max-width:100%;min-width:0;padding-bottom:clamp(.6rem,1.4vh,1.1rem)}
 .pd-coroa{width:clamp(2.2rem,4.2vh,3.4rem);margin-bottom:.4rem;--mao-cor:var(--red);--onda:3.2s;animation:coroa 2.8s ease-in-out infinite alternate}
 @keyframes coroa{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-.4rem) rotate(5deg)}}
-.pd-foto{--f:clamp(4.5rem,10.5vh,8rem);position:relative;width:var(--f);aspect-ratio:1;margin-bottom:.55rem;padding:4px;box-sizing:border-box;border-radius:50%;background:var(--anel,var(--line))}
-.pd-1 .pd-foto{--f:clamp(5.5rem,13.5vh,11rem);--anel:var(--red);padding:5px}
+.pd-foto{--f:clamp(5.2rem,13vh,10rem);position:relative;width:var(--f);aspect-ratio:1;margin-bottom:.55rem;padding:4px;box-sizing:border-box;border-radius:50%;background:var(--anel,var(--line))}
+.pd-1 .pd-foto{--f:clamp(6.5rem,17vh,13.5rem);--anel:var(--red);padding:5px}
 .pd-2 .pd-foto{--anel:var(--pd2-bg)}
 .pd-3 .pd-foto{--anel:var(--pd3-anel)}
 .vago .pd-foto{--anel:var(--track)}
@@ -319,7 +319,7 @@ html:not(.tv) .tn-prog{display:none}
   .pd-valor{font-size:clamp(1.5rem,3vh + .4rem,2.5rem)}
   .pd-1 .pd-valor{font-size:clamp(1.9rem,4vh + .5rem,3.3rem)}
   .pd-chip{padding:.7rem .9rem}
-  .pd-chip .avatar{width:clamp(2.6rem,3.2vw,3.4rem);height:clamp(2.6rem,3.2vw,3.4rem)}
+  .pd-chip .avatar{width:clamp(3.2rem,4.2vw,4.6rem);height:clamp(3.2rem,4.2vw,4.6rem)}
   .pd-chip-pos{font-size:clamp(1.3rem,1.7vw,1.7rem)}
   .pd-chip-txt strong{font-size:clamp(1.05rem,1.3vw,1.3rem)}
   .pd-chip-txt span{font-size:clamp(.85rem,1vw,1rem)}
@@ -338,7 +338,7 @@ html:not(.tv) .tn-prog{display:none}
   .te-fato dd strong{font-size:clamp(1.4rem,2.1vw,2.1rem)}
   .te-fato dd span{font-size:clamp(.9rem,1.15vw,1.15rem)}
   .te-p-pos{font-size:clamp(1.1rem,1.5vw,1.5rem)}
-  .te-p .avatar{width:3rem;height:3rem}
+  .te-p .avatar{width:4.2rem;height:4.2rem}
   .te-p-nome{font-size:clamp(1.1rem,1.5vw,1.5rem)}
   .te-p-sub{font-size:clamp(.9rem,1.15vw,1.15rem)}
   .te-p-v{font-size:clamp(1.25rem,1.7vw,1.7rem)}
