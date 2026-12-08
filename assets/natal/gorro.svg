@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 112">
+  <defs>
+    <linearGradient id="veludo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F0333C"/>
+      <stop offset=".45" stop-color="#C8141E"/>
+      <stop offset="1" stop-color="#7E0B14"/>
+    </linearGradient>
+    <linearGradient id="dobra" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5E0710" stop-opacity="0"/>
+      <stop offset="1" stop-color="#5E0710" stop-opacity=".55"/>
+    </linearGradient>
+    <radialGradient id="pelo" cx=".42" cy=".3" r=".8">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".7" stop-color="#F4F1F1"/>
+      <stop offset="1" stop-color="#D9D2D3"/>
+    </radialGradient>
+  </defs>
+  <!-- corpo do gorro, com a ponta caindo para a direita -->
+  <path d="M16 80 C 22 44, 46 14, 84 10 C 106 8, 122 22, 124 46 C 118 34, 108 30, 100 34 C 106 46, 108 62, 112 80 Z" fill="url(#veludo)"/>
+  <!-- dobra e sombra do veludo -->
+  <path d="M100 34 C 106 46, 108 62, 112 80 L 92 80 C 92 62, 94 46, 100 34 Z" fill="url(#dobra)"/>
+  <path d="M30 70 C 38 44, 58 24, 84 18" fill="none" stroke="#FF6B71" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+  <!-- barra de pelúcia -->
+  <g fill="url(#pelo)">
+    <rect x="6" y="70" width="114" height="26" rx="13"/>
+    <circle cx="14" cy="76" r="8"/><circle cx="28" cy="72" r="8.5"/><circle cx="44" cy="71" r="8"/><circle cx="60" cy="72" r="8.5"/>
+    <circle cx="76" cy="71" r="8"/><circle cx="92" cy="72" r="8.5"/><circle cx="108" cy="74" r="8"/>
+    <circle cx="20" cy="91" r="7"/><circle cx="38" cy="93" r="7.5"/><circle cx="56" cy="93" r="7"/><circle cx="74" cy="93" r="7.5"/>
+    <circle cx="92" cy="93" r="7"/><circle cx="110" cy="90" r="7"/>
+  </g>
+  <!-- pompom -->
+  <g fill="url(#pelo)">
+    <circle cx="124" cy="50" r="13"/>
+    <circle cx="116" cy="43" r="6"/><circle cx="130" cy="41" r="6"/><circle cx="134" cy="53" r="6"/><circle cx="126" cy="61" r="6"/><circle cx="114" cy="56" r="5.5"/>
+  </g>
+</svg>

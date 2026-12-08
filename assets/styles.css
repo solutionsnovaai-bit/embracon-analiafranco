@@ -238,9 +238,11 @@ html.tv .so-edicao{display:none}
 .ctile .ct-ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ctile b{white-space:nowrap;font:800 clamp(1.8rem,3vw,2.9rem)/1 var(--display);font-stretch:80%;font-variant-numeric:tabular-nums;color:var(--ink)}
 .ctile span:last-child{grid-column:1/-1;white-space:nowrap;font-size:clamp(.72rem,.95vw,.95rem);font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-2)}
-.ctile.on{transform:scale(1.04);opacity:1;border-color:var(--red);background:var(--red-wash);animation:ctilePulsa 2.2s ease-in-out infinite}
+.ctile.on{transform:scale(1.04);opacity:1;border-color:var(--red);background:var(--red-wash)}
 .ctile.on .ct-ic{color:var(--red)}
-@keyframes ctilePulsa{50%{box-shadow:0 0 0 .35rem var(--red-wash)}}
+@keyframes ctilePulsa{50%{opacity:1}}
+.ctile.on{position:relative}
+.ctile.on::after{content:"";position:absolute;inset:-.35rem;border-radius:inherit;box-shadow:0 0 0 .35rem var(--red-wash);opacity:0;pointer-events:none;animation:ctilePulsa 2.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.ctile.on{animation:none}}
 /* 3 ou mais tipos (ou números de 3 dígitos): tiles mais compactos para caberem lado a lado */
 .cotas-tipos[data-n="3"] .ctile,.cotas-tipos[data-n="4"] .ctile,.cotas-tipos.aperta .ctile{padding:.4rem .5rem;column-gap:.3rem}
@@ -614,7 +616,7 @@ h2{font-size:clamp(1.4rem,1.9vw,1.9rem)}
 .dn-num{fill:#fff;font:800 23px/1 var(--display);font-stretch:76%;font-variant-numeric:tabular-nums}
 .dn-sub{fill:#FFD9DA;font:700 7.6px/1 var(--body);letter-spacing:.06em;text-transform:uppercase}
 .dn-marca{position:absolute;inset:0;transform:rotate(var(--ang,0deg));pointer-events:none}
-.dn-marca-i{position:absolute;left:50%;top:15.8%;width:19%;height:19%;margin:-9.5% 0 0 -9.5%;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #ED1C24,0 0 .8rem rgba(237,28,36,.9);transform:rotate(calc(var(--ang,0deg) * -1));animation:dnMarca 1.8s ease-in-out infinite}
+.dn-marca-i{position:absolute;left:50%;top:15.8%;width:19%;height:19%;margin:-9.5% 0 0 -9.5%;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #ED1C24,0 0 .8rem rgba(237,28,36,.9);transform:rotate(calc(var(--ang,0deg) * -1))}
 .dn-mao{width:66%;--mao-cor:#ED1C24}
 /* legenda */
 .g-leg{list-style:none;margin:0;padding:0;flex:1 1 13rem;min-width:0;display:grid;gap:.3rem;align-content:center}
@@ -631,7 +633,8 @@ h2{font-size:clamp(1.4rem,1.9vw,1.9rem)}
 @keyframes dnGira{to{transform:rotate(360deg)}}
 @keyframes dnDesenha{from{stroke-dasharray:0 100}}
 @keyframes dnPulso{0%{opacity:.55;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.34)}}
-@keyframes dnMarca{0%,100%{box-shadow:0 0 0 2px #ED1C24,0 0 .5rem rgba(237,28,36,.7)}50%{box-shadow:0 0 0 3px #ED1C24,0 0 1.1rem rgba(255,90,96,1)}}
+@keyframes dnMarca{0%,100%{opacity:0}50%{opacity:1}}
+.dn-marca-i::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 3px #ED1C24,0 0 1.1rem rgba(255,90,96,1);opacity:0;pointer-events:none;will-change:opacity;animation:dnMarca 1.8s ease-in-out infinite}
 @keyframes maoBalanca{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(12deg)}}
 @media (prefers-reduced-motion:reduce){.g-card,.g-card::after,.dn-fatia,.dn-marcas,.dn-pulso,.dn-radar,.dn-marca-i,.g-mao,.g-bar u{animation:none}}
 
@@ -653,3 +656,6 @@ h2{font-size:clamp(1.4rem,1.9vw,1.9rem)}
 .eqc-li{grid-template-columns:auto minmax(0,1fr)}
 .eqc-txt strong,.eqc-txt small{white-space:normal;overflow:visible}
 .eqc-cotas{gap:.15rem .7rem}
+
+/* desempenho na TV: animações de quem está fora da tela ficam pausadas (marcado pelo app.js) */
+.fora,.fora *,.fora::before,.fora::after,.fora *::before,.fora *::after{animation-play-state:paused!important}

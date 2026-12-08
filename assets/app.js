@@ -2247,32 +2247,63 @@ function textoNatal() {
   if (d == null || d < 0) return '';
   return d === 0 ? 'Feliz Natal, Anália Franco!' : d === 1 ? 'Amanhã é Natal!' : 'Faltam ' + d + ' dias pro Natal';
 }
-/* floco em vetor: seis braços com ramos; três desenhos que se alternam */
+/* neve em 3 camadas (perto, meio, longe): cada camada é um ladrilho com dezenas de flocos desenhados num SVG
+   e só ela anda (translateY, no compositor). São 3 elementos animados em vez de um por floco: leve para a TV.
+   A cor vem do CSS (máscara), então acompanha o tema. */
+const NEVE_DEFS = "<defs><g id='a0'><path d='M0 0V-44M0-16l-10-10M0-16l10-10M0-30l-7-7M0-30l7-7'/></g>" +
+  "<g id='f0'><use href='#a0'/><use href='#a0' transform='rotate(60)'/><use href='#a0' transform='rotate(120)'/><use href='#a0' transform='rotate(180)'/><use href='#a0' transform='rotate(240)'/><use href='#a0' transform='rotate(300)'/><circle r='5'/></g>" +
+  "<g id='a1'><path d='M0-6V-44M-8-38L0-44L8-38M0-22l-12-9M0-22l12-9'/></g>" +
+  "<g id='f1'><use href='#a1'/><use href='#a1' transform='rotate(60)'/><use href='#a1' transform='rotate(120)'/><use href='#a1' transform='rotate(180)'/><use href='#a1' transform='rotate(240)'/><use href='#a1' transform='rotate(300)'/><path d='M0-9 7.8-4.5v9L0 9l-7.8-4.5v-9z'/></g>" +
+  "<g id='a2'><path d='M0 0V-42M0-12l-6-6 6-6 6 6zM0-34l-6-6M0-34l6-6'/></g>" +
+  "<g id='f2'><use href='#a2'/><use href='#a2' transform='rotate(60)'/><use href='#a2' transform='rotate(120)'/><use href='#a2' transform='rotate(180)'/><use href='#a2' transform='rotate(240)'/><use href='#a2' transform='rotate(300)'/></g></defs>";
+function ladrilhoNeve(tam, flocos, pontos, escala) {
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  let g = '';
+  /* devolve o desenho com a cor como marcador; quem chama troca pela cor de cada tema */
+  const por = (x, y, peca) => {   // repete o que encosta na borda do outro lado, para o ladrilho emendar sem costura
+    for (const dx of [0, -tam, tam]) for (const dy of [0, -tam, tam]) {
+      const X = x + dx, Y = y + dy;
+      if (X > -60 && X < tam + 60 && Y > -60 && Y < tam + 60) g += peca(X.toFixed(1), Y.toFixed(1));
+    }
+  };
+  for (let i = 0; i < flocos; i++) {
+    const e = (rnd(escala[0], escala[1]) / 100).toFixed(3), r = rnd(0, 60).toFixed(0), op = rnd(.55, 1).toFixed(2), f = i % 3;
+    por(rnd(0, tam), rnd(0, tam), (x, y) => "<use href='#f" + f + "' transform='translate(" + x + ' ' + y + ') rotate(' + r + ') scale(' + e + ")' opacity='" + op + "'/>");
+  }
+  for (let i = 0; i < pontos; i++) {
+    const rr = rnd(1.6, 3.4).toFixed(1), op = rnd(.45, 1).toFixed(2);
+    por(rnd(0, tam), rnd(0, tam), (x, y) => "<circle cx='" + x + "' cy='" + y + "' r='" + rr + "' opacity='" + op + "' stroke='none'/>");
+  }
+  return "<svg xmlns='http://www.w3.org/2000/svg' width='" + tam + "' height='" + tam + "' viewBox='0 0 " + tam + ' ' + tam + "' fill='COR' stroke='COR' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'>" + NEVE_DEFS + g + '</svg>';
+}
+const urlNeve = (svg, cor) => 'url("data:image/svg+xml,' + encodeURIComponent(svg.replace(/COR/g, cor)) + '")';
+function encherNeve(box, forca) {
+  if (!box || box.childElementCount || !forca) return;
+  const pequena = innerWidth < 700;
+  /* [tamanho do ladrilho, flocos, pontinhos, escala min-max (%), segundos para descer um ladrilho, opacidade] */
+  const camadas = [[520, 7, 26, [16, 26], 26, .55], [760, 6, 14, [28, 44], 21, .8], [1100, 4, 4, [46, 66], 17, .95]];
+  for (const [tam, fl, pt, esc, seg, op] of camadas) {
+    const n = Math.max(1, Math.round(fl * forca * (pequena ? .6 : 1))), m = Math.round(pt * forca * (pequena ? .6 : 1));
+    const c = el('i', { class: 'nt-camada' });
+    /* flocos já pintados: crimson suave para o fundo claro, branco para o vermelho (sem máscara, que pesa na TV) */
+    const svg = ladrilhoNeve(tam, n, m, esc);
+    c.style.cssText = '--lad-c:' + urlNeve(svg, '#E2B4B8') + ';--lad-v:' + urlNeve(svg, '#FFFFFF') + ';--tam:' + tam + 'px;--seg:' + seg + 's;opacity:' + op;
+    box.append(c);
+  }
+}
+/* floco solto (confete do pódio e da venda nova) */
 const FLOCOS = [
   '<svg viewBox="-50 -50 100 100"><g id="b"><path d="M0 0V-44M0-16l-10-10M0-16l10-10M0-30l-7-7M0-30l7-7"/></g><use href="#b" transform="rotate(60)"/><use href="#b" transform="rotate(120)"/><use href="#b" transform="rotate(180)"/><use href="#b" transform="rotate(240)"/><use href="#b" transform="rotate(300)"/><circle r="5"/></svg>',
   '<svg viewBox="-50 -50 100 100"><g id="c"><path d="M0-6V-44M-8-38L0-44L8-38M0-22l-12-9M0-22l12-9"/></g><use href="#c" transform="rotate(60)"/><use href="#c" transform="rotate(120)"/><use href="#c" transform="rotate(180)"/><use href="#c" transform="rotate(240)"/><use href="#c" transform="rotate(300)"/><path d="M0-9 7.8-4.5v9L0 9l-7.8-4.5v-9z"/></svg>',
   '<svg viewBox="-50 -50 100 100"><g id="d"><path d="M0 0V-42M0-12l-6-6 6-6 6 6zM0-34l-6-6M0-34l6-6"/></g><use href="#d" transform="rotate(60)"/><use href="#d" transform="rotate(120)"/><use href="#d" transform="rotate(180)"/><use href="#d" transform="rotate(240)"/><use href="#d" transform="rotate(300)"/></svg>'
 ];
-/* os ids dos <g> se repetem entre cópias; cada floco ganha ids próprios para o <use> achar o seu */
 let flocoN = 0;
 function floco(i) { const n = ++flocoN; return FLOCOS[i % FLOCOS.length].replace(/id="(\w)"/g, 'id="$1' + n + '"').replace(/href="#(\w)"/g, 'href="#$1' + n + '"'); }
-function encherNeve(box, qtd) {
-  if (!box || box.childElementCount) return;
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  let html = '';
-  for (let i = 0; i < qtd; i++) {
-    const grande = i % 7 === 0, tam = grande ? rnd(1.2, 1.9) : i % 3 ? rnd(.35, .7) : rnd(.7, 1.2);
-    const dur = rnd(11, 22) * (grande ? 1.35 : 1), atraso = -rnd(0, dur);
-    const estilo = '--x:' + rnd(0, 100).toFixed(2) + 'vw;--t:' + tam.toFixed(2) + 'rem;--d:' + dur.toFixed(1) + 's;--a:' + atraso.toFixed(1) + 's;--v:' + rnd(-6, 6).toFixed(1) + 'vw;--g:' + rnd(-200, 200).toFixed(0) + 'deg;--o:' + (grande ? rnd(.4, .65) : rnd(.35, .85)).toFixed(2);
-    html += i % 3 === 0 || grande ? '<i class="nt-floco" style="' + estilo + '">' + floco(i) + '</i>' : '<i class="nt-ponto" style="' + estilo + '"></i>';
-  }
-  box.innerHTML = html;
-}
 function montarNatal() {
   if (montarNatal.feito) return;
   montarNatal.feito = true;
-  encherNeve($('nt-neve'), semMovimento ? 0 : innerWidth < 700 ? 30 : 84);
-  encherNeve($('nt-neve-cortina'), semMovimento ? 0 : innerWidth < 700 ? 24 : 60);
+  encherNeve($('nt-neve'), semMovimento ? 0 : 1);
+  encherNeve($('nt-neve-cortina'), semMovimento ? 0 : 1.3);
   const luzes = $('nt-luzes');
   if (luzes && !luzes.childElementCount) {
     /* fio do pisca-pisca: catenárias entre ganchos; lâmpadas penduradas no ponto mais baixo de cada arco e entre eles */
@@ -2287,10 +2318,13 @@ function montarNatal() {
         lamp += '<i class="nt-lamp nt-' + cor + '" style="--lx:' + x.toFixed(2) + '%;--ly:' + y.toFixed(2) + '%;--la:' + ((i * 3 + k) % 4) + '"></i>';
       }
     }
-    luzes.innerHTML = '<svg class="nt-fio" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="' + d + '"/></svg>' + lamp;
+    /* as lâmpadas ficam em 4 grupos, e cada grupo pisca inteiro: 4 camadas animadas em vez de uma por lâmpada */
+    const grupos = ['', '', '', ''];
+    lamp.replace(/<i class="nt-lamp[^>]*--la:(\d)"><\/i>/g, (t, g) => { grupos[g] += t; return ''; });
+    luzes.innerHTML = '<svg class="nt-fio" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="' + d + '"/></svg>' + grupos.map((h, g) => '<div class="nt-grupo" style="--g:' + g + '">' + h + '</div>').join('');
   }
 }
-if (raiz.dataset.campanha === 'natal') { encherNeve(document.querySelector('.nt-neve-load'), semMovimento ? 0 : 34); }
+if (raiz.dataset.campanha === 'natal') { encherNeve(document.querySelector('.nt-neve-load'), semMovimento ? 0 : .8); }
 
 /* ---------- tipo da cota: chips com ícone (imóvel, auto, pesados, serviços) ---------- */
 const ICONE_COTA = {
@@ -2475,4 +2509,18 @@ function esconderTarja() {
 }
 
 iniciar();
+})();
+
+/* ---------- desempenho na TV: o que está fora da tela fica com as animações pausadas ----------
+   A lista do ranking é comprida e o telão rola: cada linha, cartão e gráfico só anima quando aparece. */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  const SEL = '.linha,.g-card,.eq-linha,.eqc-li,.dir-card,.placar,.mix,.feed li,.lado>section,.mu-linha,.pd-chip,.te-p';
+  const io = new IntersectionObserver(es => { for (const e of es) e.target.classList.toggle('fora', !e.isIntersecting); }, { rootMargin: '120px 0px' });
+  const vistos = new WeakSet();
+  function observar() {
+    document.querySelectorAll(SEL).forEach(n => { if (!vistos.has(n)) { vistos.add(n); io.observe(n); } });
+  }
+  observar();
+  setInterval(observar, 1500);
 })();
