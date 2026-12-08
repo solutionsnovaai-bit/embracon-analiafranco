@@ -2,14 +2,14 @@
    Natal Embracon (dezembro)
    Liga com config.campanha = "natal" no data/ranking.json (o painel marca <html data-campanha="natal">).
    Os temas claro e vermelho continuam valendo. O Natal entra por cima:
-   pisca-pisca no alto da tela, guirlanda coroando o placar, árvores de Natal nas laterais do telão,
+   pisca-pisca no alto da tela, guirlanda coroando o placar, bolas de Natal penduradas nos cantos do telão,
    neve caindo atrás dos cartões, neve na troca de tela, flocos no confete e contagem até o dia 25 na faixa.
    Nada de cartão preto: no Natal o que era preto vira crimson (vermelho veludo).
-   As peças fotográficas (guirlanda, árvore e bola) ficam em assets/natal/; os flocos são vetor (app.js).
+   As peças fotográficas (guirlanda, bola e azevinho) ficam em assets/natal/; os flocos são vetor (app.js).
    Tudo anda só com transform e opacity, para rodar leve na TV.
    ========================================================================== */
 
-.nt-load,.nt-marca,.nt-guirlanda,.nt-neve,.nt-luzes,.nt-arvores{display:none}
+.nt-load,.nt-marca,.nt-guirlanda,.nt-neve,.nt-luzes,.nt-pendentes{display:none}
 
 :root[data-campanha="natal"]{
   --nt-carmim:#A3101A;      /* crimson: o vermelho fundo do veludo */
@@ -98,26 +98,23 @@
 :root[data-campanha="natal"] .tarja.nt .tarja-foto{background:var(--nt-carmim) url("natal/bola.webp") center 30%/62% auto no-repeat}
 
 @media (prefers-reduced-motion:reduce){
-  :root[data-campanha="natal"] .nt-lamp{animation:none!important}
+  :root[data-campanha="natal"] :is(.nt-lamp,.nt-pend){animation:none!important}
   :root[data-campanha="natal"] .nt-neve{display:none}
 }
 
-/* ---------- árvores de Natal nas laterais (o espaço vazio dos lados do telão) ---------- */
+/* ---------- bolas de Natal penduradas no pisca-pisca, nos cantos (fora da coluna do conteúdo) ---------- */
 @media (min-width:1440px){
-  :root[data-campanha="natal"] .nt-arvores{display:block;position:fixed;inset:0 0 var(--faixa-h);z-index:0;pointer-events:none}
-  .nt-arvore{position:absolute;bottom:-.4rem;width:clamp(11rem,calc((100vw - 82rem) / 2 + 3.5rem),24rem);aspect-ratio:767/1399;
-    background:url("natal/arvore.webp") center bottom/contain no-repeat;filter:drop-shadow(0 1.2rem 1.6rem rgba(70,6,12,.25));
-    transform-origin:50% 100%;animation:nt-arv-entra 1.4s var(--ease) .4s both}
-  .nt-arv-e{left:-1.2rem}
-  .nt-arv-d{right:-1.2rem;scale:-1 1}
-  html.tv .nt-arvore{width:clamp(10rem,calc((100vw - 82rem * 1.18) / 2 + 4rem),22rem)}
-  /* brilho que corre pelas luzinhas da árvore */
-  .nt-arvore::after{content:"";position:absolute;inset:8% 14% 22%;background:radial-gradient(circle,rgba(255,236,190,.55),transparent 60%);
-    mix-blend-mode:screen;opacity:0;animation:nt-arv-luz 4.5s ease-in-out infinite}
-  .nt-arv-d::after{animation-delay:-2.2s}
+  :root[data-campanha="natal"] .nt-pendentes{display:block;position:fixed;inset:0;z-index:7;pointer-events:none}
+  .nt-pend{position:absolute;top:0;width:clamp(4.2rem,calc((100vw - 82rem) / 2 * .4),7.4rem);aspect-ratio:444/757;
+    background:url("natal/bola.webp") center top/contain no-repeat;filter:drop-shadow(0 .9rem 1rem rgba(70,6,12,.3));
+    transform-origin:50% 0;animation:nt-balanca 6s ease-in-out infinite}
+  .nt-pend-e{left:calc((100vw - 82rem) / 4);margin-left:calc(clamp(4.2rem,calc((100vw - 82rem) / 2 * .4),7.4rem) / -2)}
+  .nt-pend-d{right:calc((100vw - 82rem) / 4);margin-right:calc(clamp(4.2rem,calc((100vw - 82rem) / 2 * .4),7.4rem) / -2);
+    translate:0 -22%;width:clamp(3.6rem,calc((100vw - 82rem) / 2 * .34),6.4rem);animation-delay:-2.6s;animation-duration:6.8s}
+  html.tv .nt-pend-e{left:calc((100vw - 82rem * 1.18) / 4)}
+  html.tv .nt-pend-d{right:calc((100vw - 82rem * 1.18) / 4)}
 }
-@keyframes nt-arv-entra{from{opacity:0;transform:translateY(2rem) scale(.94)}to{opacity:1;transform:none}}
-@keyframes nt-arv-luz{0%,100%{opacity:0}50%{opacity:.55}}
+@keyframes nt-balanca{0%,100%{rotate:-3deg}50%{rotate:3deg}}
 
 /* ---------- nada de preto: o que era preto vira crimson ---------- */
 :root[data-campanha="natal"]{
