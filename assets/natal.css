@@ -9,7 +9,7 @@
    Tudo anda só com transform e opacity, para rodar leve na TV.
    ========================================================================== */
 
-.nt-load,.nt-marca,.nt-guirlanda,.nt-neve,.nt-luzes{display:none}
+.nt-load,.nt-marca,.nt-guirlanda,.nt-neve,.nt-luzes,.nt-bolas{display:none}
 
 :root[data-campanha="natal"]{
   --nt-carmim:#A3101A;      /* crimson: o vermelho fundo do veludo */
@@ -93,10 +93,11 @@
 }
 
 /* ---------- bolas de Natal penduradas na guirlanda, no canto direito do placar (área livre, acima do percentual) ---------- */
-.nt-pend{position:absolute;z-index:0;top:38%;aspect-ratio:444/757;background:url("natal/bola.webp") center top/contain no-repeat;
+.nt-pend{position:absolute;z-index:0;aspect-ratio:444/757;background:url("natal/bola.webp") center top/contain no-repeat;
   filter:drop-shadow(0 1rem 1.2rem rgba(70,6,12,.35));transform-origin:50% 0;will-change:transform;animation:nt-balanca 6s ease-in-out infinite}
-.nt-pend-1{right:21%;width:clamp(5.6rem,8.4vw,9.6rem)}
-.nt-pend-2{right:calc(21% + clamp(5.6rem,8.4vw,9.6rem) + .2rem);width:clamp(4rem,5.8vw,6.6rem);translate:0 -16%;animation-delay:-2.6s;animation-duration:6.8s}
+.nt-guirlanda .nt-pend-1{right:21%;width:clamp(5.6rem,8.4vw,9.6rem)}
+.nt-guirlanda .nt-pend-2{right:calc(21% + clamp(5.6rem,8.4vw,9.6rem) + .2rem);width:clamp(4rem,5.8vw,6.6rem);translate:0 -16%;animation-delay:-2.6s;animation-duration:6.8s}
+.nt-guirlanda .nt-pend{top:38%}
 @media (max-width:700px){.nt-pend-2{display:none}}
 :root[data-campanha="natal"] .nt-guirlanda::after{content:"";position:absolute;inset:0;z-index:1;background:url("natal/guirlanda.webp") center top/auto 100% repeat-x;filter:drop-shadow(0 .7rem .9rem rgba(70,6,12,.28));
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 2.2%,#000 97.8%,transparent);mask-image:linear-gradient(90deg,transparent,#000 2.2%,#000 97.8%,transparent)}
@@ -145,3 +146,25 @@
 :root[data-campanha="natal"] .avatar.com-foto::before{content:"";position:absolute;z-index:2;left:var(--gx,24%);top:var(--gy,-40%);width:var(--gw,86%);aspect-ratio:140/112;
   background:url("natal/gorro.svg") center/contain no-repeat;transform:rotate(var(--gr,14deg));transform-origin:45% 74%;pointer-events:none;
   filter:drop-shadow(0 .12rem .18rem rgba(60,4,8,.35))}
+
+/* ---------- bolas de Natal nas outras abas: penduradas no alto do cartão principal, num canto livre ----------
+   Só a aba que aparece anima (as outras ficam escondidas), então não pesa no telão. */
+:root[data-campanha="natal"] .nt-bolas{display:block;position:relative;z-index:4;height:0;pointer-events:none}
+.nt-bolas .nt-pend{top:-.6rem}
+.nt-bolas .nt-pend-1{width:clamp(4.6rem,6.6vw,7.8rem)}
+.nt-bolas .nt-pend-2{width:clamp(3.4rem,4.7vw,5.6rem);translate:0 -18%}
+/* pódio: nos dois cantos de cima do palco, longe das fotos do 2º e do 3º */
+.nt-bolas-pd .nt-pend-1{left:2.5%}
+.nt-bolas-pd .nt-pend-2{right:2.5%;translate:0 -8%}
+/* hoje: uma bola no vão entre o total do dia e os selos de cota */
+.nt-bolas-ho .nt-pend-1{right:31.5%}
+.nt-bolas-ho .nt-pend-2{display:none}
+/* equipes: no alto do cartão da supervisão, menores e mais curtas, acima do selo da equipe */
+.nt-bolas-te .nt-pend{top:-.1rem}
+.nt-bolas-te .nt-pend-1{left:4%;width:clamp(3.4rem,4.2vw,4.6rem)}
+.nt-bolas-te .nt-pend-2{left:calc(4% + clamp(3.4rem,4.2vw,4.6rem) + .2rem);width:clamp(2.6rem,3.2vw,3.5rem);translate:0 -2%}
+/* mural: a bola ocupa o lugar do disco com a mão, à esquerda da frase */
+.nt-bolas-mu .nt-pend-1{left:clamp(.6rem,1.6vw,1.6rem);width:clamp(4.4rem,5.6vw,6.4rem)}
+.nt-bolas-mu .nt-pend-2{display:none}
+:root[data-campanha="natal"] .mu-disco{visibility:hidden}
+@media (max-width:991px){.nt-bolas .nt-pend-2{display:none}.nt-bolas-ho .nt-pend-1{right:4%}}

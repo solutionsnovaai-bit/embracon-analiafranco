@@ -30,7 +30,7 @@ const DEMO = {
   config: { meta: 21000000, metaConsultor: 2000000, metaEquipe: 7000000, unidade: 'Anália Franco' },
   consultores: [
     ['camily-dias', 'Camily Dias', 'Esquadrão Alpha'], ['claudia-lino', 'Claudia Lino', 'Esquadrão Alpha'],
-    ['sula-teixeira', 'Sula Teixeira', 'Esquadrão Alpha'], ['jackson-jotan', 'Jackson Jotan', 'Esquadrão Alpha'], ['igor-araujo', 'Igor Araújo', 'Esquadrão Alpha'], ['izabella-nascimento', 'Izabella Nascimento', 'Esquadrão Alpha'],
+    ['sula-teixeira', 'Sula Teixeira', 'Esquadrão Alpha'], ['jackson-jotan', 'Jackson Jotan', 'Esquadrão Alpha'], ['igor-araujo', 'Igor Araújo', 'Esquadrão Alpha'],
     ['antonio-pimentel', 'Antônio Pimentel', 'Esquadrão Alpha'], ['diana-trindade', 'Diana Trindade', 'Esquadrão Alpha'],
     ['alex-sandro', 'Alex Sandro', 'Artilheiros'], ['edvan-fernandes', 'Edvan Fernandes', 'Artilheiros'],
     ['enzo-santorelli', 'Enzo Santorelli', 'Artilheiros'], ['pedro-lucas', 'Pedro Lucas', 'Artilheiros'],
@@ -39,7 +39,7 @@ const DEMO = {
     ['bruno-marques', 'Bruno Marques', 'Lekos'], ['matheus-detilio', 'Matheus Detilio', 'Lekos'],
     ['lais-berloni', 'Lais Berloni', 'Lekos'], ['mateus-sales', 'Mateus Sales', 'Lekos'],
     ['gabriel-caseri', 'Gabriel Caseri', 'Lekos'], ['juliana-delgado', 'Juliana Delgado', 'Lekos'],
-    ['fernando', 'Fernando Kasemodel', 'Lekos'], ['stephanie-martins', 'Stephanie Martins', 'Lekos']
+    ['stephanie-martins', 'Stephanie Martins', 'Lekos']
   ]
 };
 const SEM_EQUIPE = 'Sem equipe';
@@ -617,16 +617,13 @@ const GORROS = {
   'assets/consultores/diana-trindade.jpg': [14.4, -27.9, 83.4, 12],
   'assets/consultores/edvan-fernandes.jpg': [16.9, -17.9, 75.2, 12],
   'assets/consultores/enzo-santorelli.jpg': [13.4, -27.4, 79.1, 12],
-  'assets/consultores/fernando.jpg': [11.3, -39.2, 87.6, 12],
   'assets/consultores/gabriel-caseri.jpg': [24, -40, 86, 17],
   'assets/consultores/igor-araujo.jpg': [5.8, -43.2, 98.0, 12],
   'assets/consultores/isabella-oliveira.jpg': [15.1, -18.6, 75.6, 12],
-  'assets/consultores/izabella-nascimento.jpg': [9.5, -27.8, 82.2, 12],
   'assets/consultores/jackson-jotan.jpg': [1.6, -48.8, 98.0, 12],
   'assets/consultores/juliana-delgado.jpg': [4.9, -43.5, 98.0, 12],
   'assets/consultores/lais-berloni.jpg': [9.9, -32.8, 82.9, 12],
-  'assets/consultores/leiliane-reis.jpg': [5.7, -45.2, 98.0, 12],
-  'assets/consultores/mateus-sales.jpg': [-7.4, -49.4, 98.0, 12],
+  'assets/consultores/mateus-sales.jpg': [16.7, -30, 74, 8],
   'assets/consultores/matheus-detilio.jpg': [0.5, -36.8, 86.0, 12],
   'assets/consultores/pedro-lucas.jpg': [11.1, -25.3, 85.3, 12],
   'assets/consultores/ricardo-neves.jpg': [11.6, -33.8, 85.3, 12],
@@ -635,8 +632,8 @@ const GORROS = {
   'assets/consultores/tamyres-reis.jpg': [24, -40, 86, 17],
   'assets/supervisores/diego-lins.jpg': [21.3, -13.0, 68.2, 12],
   'assets/supervisores/enaila-rocha.jpg': [8.5, -54.2, 94.9, 12],
-  'assets/supervisores/mateus-sales.jpg': [-7.7, -49.4, 98.0, 12],
-  'assets/supervisores/rafael-ferraz.jpg': [-3.0, -30.8, 78.0, 12]
+  'assets/supervisores/mateus-sales.jpg': [16.7, -30, 74, 8],
+  'assets/supervisores/rafael-ferraz.jpg': [22, -15, 62, 4]
 };
 function pintarAvatar(av, l) {
   const foto = l.foto && !fotosRuins.has(l.foto) ? l.foto : '';
@@ -2057,7 +2054,7 @@ function cartaoSup(s) {
     el('b', { class: 'mu-tag', text: 'Supervisão' }),
     el('figcaption', {}, el('strong', { text: s.nome }), el('span', { text: s.equipe })));
 }
-const ARTES_BLACK = new Set(['bruno-marques','camily-dias','claudia-lino','edvan-fernandes','enzo-santorelli','fernando','gabriel-caseri','igor-araujo','isabella-oliveira','jackson-jotan','juliana-delgado','lais-berloni','leiliane-reis','mateus-sales','matheus-detilio','pedro-lucas','ricardo-neves','stephanie-martins','sula-teixeira','tamyres-reis']);
+const ARTES_BLACK = new Set(['bruno-marques','camily-dias','claudia-lino','edvan-fernandes','enzo-santorelli','gabriel-caseri','igor-araujo','isabella-oliveira','jackson-jotan','juliana-delgado','lais-berloni','mateus-sales','matheus-detilio','pedro-lucas','ricardo-neves','stephanie-martins','sula-teixeira','tamyres-reis']);
 function cartaoArte(p) {
   return el('figure', { class: 'mu-card arte' }, el('img', { src: 'assets/artes-black/' + p.id + '.jpg', alt: p.nome, decoding: 'async', width: 720, height: 900 }));
 }

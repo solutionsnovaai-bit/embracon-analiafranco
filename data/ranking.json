@@ -1,6 +1,6 @@
 {
   "atualizadoEm": "2026-12-08T12:00:00-03:00",
-  "recarregar": "2026-12-08 12:55",
+  "recarregar": "2026-12-08 13:15",
   "config": {
     "unidade": "Anália Franco",
     "meta": 20000000,
@@ -19,7 +19,6 @@
     {"id":"sula-teixeira","nome":"Sula Teixeira","equipe":"Esquadrão Alpha","foto":"assets/consultores/sula-teixeira.jpg"},
     {"id":"jackson-jotan","nome":"Jackson Jotan","equipe":"Esquadrão Alpha","foto":"assets/consultores/jackson-jotan.jpg"},
     {"id":"igor-araujo","nome":"Igor Araújo","equipe":"Esquadrão Alpha","foto":"assets/consultores/igor-araujo.jpg"},
-    {"id":"izabella-nascimento","nome":"Izabella Nascimento","equipe":"Esquadrão Alpha","foto":"assets/consultores/izabella-nascimento.jpg","saiu":true,"somaNaEquipe":true},
     {"id":"antonio-pimentel","nome":"Antônio Pimentel","equipe":"Esquadrão Alpha","foto":"assets/consultores/antonio-pimentel.jpg","saiu":true,"vendasPara":"rafael-ferraz"},
     {"id":"diana-trindade","nome":"Diana Trindade","equipe":"Esquadrão Alpha","foto":"assets/consultores/diana-trindade.jpg","saiu":true},
     {"id":"alex-sandro","nome":"Alex Sandro","equipe":"Artilheiros","foto":"assets/consultores/alex-sandro.jpg","saiu":true,"vendasPara":"rafael-ferraz"},
@@ -32,7 +31,6 @@
     {"id":"rafael-ferraz","nome":"Rafael Ferraz","equipe":"Artilheiros","cargo":"CEO Embracon Anália Franco","foto":"assets/supervisores/rafael-ferraz.jpg","oculto":true},
     {"id":"enaila-rocha","nome":"Enaila Rocha","equipe":"Esquadrão Alpha","oculto":true,"lider":true},
     {"id":"diego-lins","nome":"Diego Lins","equipe":"Lekos","oculto":true,"lider":true},
-    {"id":"leiliane-reis","nome":"Leiliane Reis","equipe":"Artilheiros","foto":"assets/consultores/leiliane-reis.jpg"},
     {"id":"camila-casco","nome":"Camila Casco","cargo":"Proprietária Embracon Anália Franco","oculto":true,"exibir":"Dra. Camila Casco","foto":"assets/consultores/camila-casco.jpg"},
     {"id":"bruno-marques","nome":"Bruno Marques","equipe":"Lekos","foto":"assets/consultores/bruno-marques.jpg"},
     {"id":"matheus-detilio","nome":"Matheus Detilio","equipe":"Lekos","foto":"assets/consultores/matheus-detilio.jpg"},
@@ -40,7 +38,6 @@
     {"id":"mateus-sales","nome":"Mateus Sales","equipe":"Lekos","foto":"assets/consultores/mateus-sales.jpg","oculto":true,"lider":true},
     {"id":"gabriel-caseri","nome":"Gabriel Caseri","equipe":"Lekos","foto":"assets/consultores/gabriel-caseri.jpg"},
     {"id":"juliana-delgado","nome":"Juliana Delgado","equipe":"Lekos","foto":"assets/consultores/juliana-delgado.jpg"},
-    {"id":"fernando","nome":"Fernando Kasemodel","equipe":"Lekos","foto":"assets/consultores/fernando.jpg"},
     {"id":"stephanie-martins","nome":"Stephanie Martins","equipe":"Lekos","foto":"assets/consultores/stephanie-martins.jpg"}
   ],
   "supervisores": [

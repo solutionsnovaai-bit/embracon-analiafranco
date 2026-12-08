@@ -14,11 +14,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400..800&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=1208e">
-<link rel="stylesheet" href="assets/telas.css?v=1208e">
-<link rel="stylesheet" href="assets/apetrechos.css?v=1208e">
-<link rel="stylesheet" href="assets/black.css?v=1208e">
-<link rel="stylesheet" href="assets/natal.css?v=1208e">
+<link rel="stylesheet" href="assets/styles.css?v=1208g">
+<link rel="stylesheet" href="assets/telas.css?v=1208g">
+<link rel="stylesheet" href="assets/apetrechos.css?v=1208g">
+<link rel="stylesheet" href="assets/black.css?v=1208g">
+<link rel="stylesheet" href="assets/natal.css?v=1208g">
 <script>try{var r=document.documentElement,t=localStorage.getItem("ranking-tema"),c=localStorage.getItem("ranking-campanha");if(c)r.dataset.campanha=c;if(c==="black-friday"){r.dataset.tema="vermelho";var b=localStorage.getItem("ranking-tema-bf")||(t==="vermelho"?"black":"vermelho");if(b==="black")r.dataset.modo="black"}else if(t==="vermelho")r.dataset.tema="vermelho"}catch(e){}</script>
 </head>
 <body>
@@ -162,22 +162,26 @@ Promise.all(fs).then(function(){requestAnimationFrame(function(){requestAnimatio
       <div class="tl-cab-txt"><span class="rotulo" id="pd-rot">Pódio do ciclo</span><h2 class="tl-tit" id="pd-tit">Quem está no topo</h2></div>
       <div class="tl-cab-num" id="pd-num"></div>
     </header>
+    <div class="nt-bolas nt-bolas-pd" aria-hidden="true"><i class="nt-pend nt-pend-1"></i><i class="nt-pend nt-pend-2"></i></div>
     <div class="pd-palco" id="pd-palco"></div>
     <div class="pd-cola" id="pd-cola-sec"><span class="rotulo">Na cola do pódio</span><ol class="pd-cola-lista" id="pd-cola"></ol></div>
   </section>
 
   <section class="tela tela-hoje" data-tela="hoje" id="tela-hoje" aria-label="Vendas do dia" hidden>
     <span class="mao tela-mao-fundo" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="m4"></i></span>
+    <div class="nt-bolas nt-bolas-ho" aria-hidden="true"><i class="nt-pend nt-pend-1"></i><i class="nt-pend nt-pend-2"></i></div>
     <div id="ho-corpo"></div>
   </section>
 
   <section class="tela tela-equipe" data-tela="equipes" id="tela-equipe" aria-labelledby="te-nome" hidden>
     <span class="mao tela-mao-fundo" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="m4"></i></span>
     <div class="te-chips" id="te-chips" role="group" aria-label="Escolher equipe"></div>
+    <div class="nt-bolas nt-bolas-te" aria-hidden="true"><i class="nt-pend nt-pend-1"></i><i class="nt-pend nt-pend-2"></i></div>
     <div class="te-corpo" id="te-corpo"></div>
   </section>
 
   <section class="tela tela-mural" data-tela="mural" id="tela-mural" aria-label="Mural da franquia" hidden>
+    <div class="nt-bolas nt-bolas-mu" aria-hidden="true"><i class="nt-pend nt-pend-1"></i><i class="nt-pend nt-pend-2"></i></div>
     <div class="mu-cab">
       <span class="mu-disco"><span class="mao mu-mao" id="mu-mao" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="m4"></i></span></span>
       <div class="mu-txt"><p class="mu-frase troca" id="mu-frase"></p><span class="mu-rot" id="mu-rot">Franquia Anália Franco</span></div>
@@ -304,7 +308,7 @@ Promise.all(fs).then(function(){requestAnimationFrame(function(){requestAnimatio
 
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="assets/config.js?v=1208e" defer></script>
-<script src="assets/app.js?v=1208e" defer></script>
+<script src="assets/config.js?v=1208g" defer></script>
+<script src="assets/app.js?v=1208g" defer></script>
 </body>
 </html>
