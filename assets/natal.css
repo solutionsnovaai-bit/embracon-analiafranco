@@ -142,6 +142,6 @@
 
 /* ---------- gorrinho de Papai Noel nas fotos dos consultores (vetor: nítido e leve) ---------- */
 :root[data-campanha="natal"] .avatar.com-foto{position:relative;overflow:visible}
-:root[data-campanha="natal"] .avatar.com-foto::before{content:"";position:absolute;z-index:2;left:24%;top:-40%;width:86%;aspect-ratio:140/112;
-  background:url("natal/gorro.svg") center/contain no-repeat;transform:rotate(17deg);transform-origin:30% 90%;pointer-events:none;
+:root[data-campanha="natal"] .avatar.com-foto::before{content:"";position:absolute;z-index:2;left:var(--gx,24%);top:var(--gy,-40%);width:var(--gw,86%);aspect-ratio:140/112;
+  background:url("natal/gorro.svg") center/contain no-repeat;transform:rotate(var(--gr,14deg));transform-origin:45% 74%;pointer-events:none;
   filter:drop-shadow(0 .12rem .18rem rgba(60,4,8,.35))}

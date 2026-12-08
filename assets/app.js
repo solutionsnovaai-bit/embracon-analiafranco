@@ -605,12 +605,47 @@ function criarLinha() {
 /* bolinha do consultor: as iniciais ficam sempre por baixo e a foto entra por cima quando termina de carregar;
    se a foto não carregar, ela some e as iniciais continuam ali */
 const fotosRuins = new Set();
+/* gorrinho de Papai Noel: posição de cada foto (esquerda, topo e largura em % da bolinha, giro em graus),
+   medida pelo rosto de cada consultor para a aba ficar no alto da cabeça. Foto sem medida usa o padrão do CSS. */
+const GORROS = {
+  'assets/consultores/alex-sandro.jpg': [9.4, -36.3, 82.9, 12],
+  'assets/consultores/antonio-pimentel.jpg': [-2.3, -41.1, 96.9, 12],
+  'assets/consultores/bruno-marques.jpg': [7.8, -52.7, 91.5, 12],
+  'assets/consultores/camila-casco.jpg': [20.3, -22.1, 71.1, 12],
+  'assets/consultores/camily-dias.jpg': [19.1, -19.1, 62.0, 12],
+  'assets/consultores/claudia-lino.jpg': [15.6, -35.3, 85.3, 12],
+  'assets/consultores/diana-trindade.jpg': [14.4, -27.9, 83.4, 12],
+  'assets/consultores/edvan-fernandes.jpg': [16.9, -17.9, 75.2, 12],
+  'assets/consultores/enzo-santorelli.jpg': [13.4, -27.4, 79.1, 12],
+  'assets/consultores/fernando.jpg': [11.3, -39.2, 87.6, 12],
+  'assets/consultores/gabriel-caseri.jpg': [24, -40, 86, 17],
+  'assets/consultores/igor-araujo.jpg': [5.8, -43.2, 98.0, 12],
+  'assets/consultores/isabella-oliveira.jpg': [15.1, -18.6, 75.6, 12],
+  'assets/consultores/izabella-nascimento.jpg': [9.5, -27.8, 82.2, 12],
+  'assets/consultores/jackson-jotan.jpg': [1.6, -48.8, 98.0, 12],
+  'assets/consultores/juliana-delgado.jpg': [4.9, -43.5, 98.0, 12],
+  'assets/consultores/lais-berloni.jpg': [9.9, -32.8, 82.9, 12],
+  'assets/consultores/leiliane-reis.jpg': [5.7, -45.2, 98.0, 12],
+  'assets/consultores/mateus-sales.jpg': [-7.4, -49.4, 98.0, 12],
+  'assets/consultores/matheus-detilio.jpg': [0.5, -36.8, 86.0, 12],
+  'assets/consultores/pedro-lucas.jpg': [11.1, -25.3, 85.3, 12],
+  'assets/consultores/ricardo-neves.jpg': [11.6, -33.8, 85.3, 12],
+  'assets/consultores/stephanie-martins.jpg': [6.9, -47.7, 95.5, 12],
+  'assets/consultores/sula-teixeira.jpg': [9.6, -21.9, 81.4, 12],
+  'assets/consultores/tamyres-reis.jpg': [24, -40, 86, 17],
+  'assets/supervisores/diego-lins.jpg': [21.3, -13.0, 68.2, 12],
+  'assets/supervisores/enaila-rocha.jpg': [8.5, -54.2, 94.9, 12],
+  'assets/supervisores/mateus-sales.jpg': [-7.7, -49.4, 98.0, 12],
+  'assets/supervisores/rafael-ferraz.jpg': [-3.0, -30.8, 78.0, 12]
+};
 function pintarAvatar(av, l) {
   const foto = l.foto && !fotosRuins.has(l.foto) ? l.foto : '';
   const chave = foto + '|' + l.nome;
   if (av.dataset.chave === chave) return;
   av.dataset.chave = chave;
   av.classList.toggle('com-foto', !!foto);
+  const gr = GORROS[foto];
+  if (gr) { av.style.setProperty('--gx', gr[0] + '%'); av.style.setProperty('--gy', gr[1] + '%'); av.style.setProperty('--gw', gr[2] + '%'); av.style.setProperty('--gr', gr[3] + 'deg'); }
   av.textContent = '';
   av.append(el('span', { class: 'av-ini', text: iniciais(l.nome) }));
   if (!foto) return;
