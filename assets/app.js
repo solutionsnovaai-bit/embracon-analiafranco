@@ -45,7 +45,7 @@ const DEMO = {
 const SEM_EQUIPE = 'Sem equipe';
 
 const CATS = { imovel: 'Imóvel', auto: 'Automóvel', pesados: 'Pesados', servicos: 'Serviços', outros: 'Não informada' };
-const PADRAO = { meta: 21000000, metaConsultor: 2000000, metaEquipe: 0, unidade: 'Anália Franco', ciclo: '', inicio: '', prazo: '', exemplo: false, campanha: '', blackFriday: '' };
+const PADRAO = { meta: 21000000, metaConsultor: 2000000, metaEquipe: 0, unidade: 'Anália Franco', ciclo: '', inicio: '', prazo: '', exemplo: false, campanha: '', blackFriday: '', natal: '' };
 const $ = id => document.getElementById(id);
 const app = $('app');
 const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -125,6 +125,7 @@ function normConfig(d) {
   /* campanha visual do telão (ex.: "black-friday"); vazio volta ao visual de sempre */
   if (typeof d.campanha === 'string') c.campanha = d.campanha.trim().toLowerCase().slice(0, 30);
   if (ehData(d.blackFriday)) c.blackFriday = d.blackFriday;
+  if (ehData(d.natal)) c.natal = d.natal;
   /* cotas de partida por tipo (ex.: {"imovel": 2}): somam no card "Cotas vendidas" e as vendas novas continuam contando por cima */
   if (d.cotasExtra && typeof d.cotasExtra === 'object') {
     const x = {};
@@ -422,6 +423,7 @@ function mensagens(r) {
     m.push(r.venderam + (r.venderam === 1 ? ' consultor já vendeu' : ' consultores já venderam') + ' neste ciclo');
     if (r.cotas > 1) m.push(r.cotas + ' cotas vendidas neste ciclo');
     const bf = textoBlack(); if (bf) m.push('Black Embracon: ' + bf);
+    const nt = textoNatal(); if (nt) m.push(nt);
     if (fraseSupervisao(r)) m.push(fraseSupervisao(r));
   } else if (n) {
     m.push('Placar zerado: a primeira venda do ciclo abre o ranking');
@@ -922,6 +924,8 @@ function itensFaixa(r) {
   const c = state.config, itens = [];
   const bf = textoBlack();
   if (bf) itens.push(['Black Embracon', bf]);
+  const nt = textoNatal();
+  if (nt) itens.push(['Natal Embracon', nt]);
   if (r.total > 0) {
     itens.push(['Crédito vendido', curto(r.total) + ' de ' + curto(c.meta) + ' (' + pctTxt(Math.floor(r.total / c.meta * 1000) / 10) + ')']);
     /* equipes com a foto da supervisão; consultores e vendas com a foto de quem vendeu */
@@ -1935,7 +1939,7 @@ function entrarEquipe() {
    opostos, com algumas frases curtas no meio. */
 let muralAss = '', giroMural = 0;
 function frasesMural(r) {
-  const bf = ehBlack() ? ['Black Embracon', 'Novembro é Black na Anália Franco'] : [];
+  const bf = ehBlack() ? ['Black Embracon', 'Novembro é Black na Anália Franco'] : ehNatal() ? ['Feliz Natal, Anália Franco', 'Dezembro é mês de realizar sonhos', textoNatal()].filter(Boolean) : [];
   return [...bf, 'Porque sonhar não tem limites', 'Quem faz conta, faz consórcio', ...mensagens(r)].filter(f => f.length <= 84);
 }
 function girarMural(r) {
@@ -1949,12 +1953,14 @@ function montarMural(r, forcar) {
   num.append(
     el('div', {}, el('dt', { text: 'vendidos no ciclo' }), el('dd', { text: curto(r.total) })),
     el('div', {}, el('dt', { text: 'consultores já venderam' }), el('dd', { text: nf.format(r.venderam) })));
-  const ass = JSON.stringify([r.diretoria.map(p => [p.id, p.valor, p.foto]), r.pessoas.map(p => [p.id, p.valor, p.foto]), sups.map(s => [s.nome, s.foto, s.equipe]), c.meta, c.ciclo, ehBlack()]);
+  const ass = JSON.stringify([r.diretoria.map(p => [p.id, p.valor, p.foto]), r.pessoas.map(p => [p.id, p.valor, p.foto]), sups.map(s => [s.nome, s.foto, s.equipe]), c.meta, c.ciclo, ehBlack(), ehNatal()]);
   if (!forcar && ass === muralAss) return;
   muralAss = ass;
   const box = $('mu-linhas'); box.textContent = '';
   const palavras = ehBlack()
     ? ['Black Embracon', 'Porque sonhar não tem limites', 'Novembro é Black', 'Meta de ' + curto(c.meta) + ' no ciclo', 'Black Embracon', 'Franquia ' + c.unidade]
+    : ehNatal()
+    ? ['Feliz Natal', 'Porque sonhar não tem limites', 'Dezembro é mês de realizar sonhos', 'Meta de ' + curto(c.meta) + ' no ciclo', 'Boas festas', 'Franquia ' + c.unidade]
     : ['Porque sonhar não tem limites', 'Quem faz conta, faz consórcio', 'Meta de ' + curto(c.meta) + ' no ciclo', 'Franquia ' + c.unidade];
   const dirIds = new Set(r.diretoria.map(p => p.id)), pessoas = r.pessoas.filter(p => !dirIds.has(p.id));
   /* Black: o mural vira o varal das artes da campanha, uma por consultor (assets/artes-black/<id>.jpg) */
@@ -2198,12 +2204,13 @@ function aplicarCampanha() {
   if (c) raiz.dataset.campanha = c; else delete raiz.dataset.campanha;
   if (aplicarCampanha.ultima !== c) { aplicarCampanha.ultima = c; aplicarTema(c === 'black-friday' ? temaBf() : (function () { try { return localStorage.getItem('ranking-tema') || 'claro'; } catch (e) { return 'claro'; } })(), false); }
   if (c && aplicarCampanha.feita !== innerWidth) { aplicarCampanha.feita = innerWidth; requestAnimationFrame(posicionarEtiqueta); }
+  if (c === 'natal') montarNatal();
   try { if (c) localStorage.setItem('ranking-campanha', c); else localStorage.removeItem('ranking-campanha'); } catch (e) { /* vale só nesta visita */ }
 }
 /* etiqueta da Black: fica presa no alto da tela; a posição sai do topo da página (nome da franquia e botões) */
 function posicionarEtiqueta() {
-  const s = $('bf-selo');
-  if (!s || !ehBlack()) return;
+  const s = ehBlack() ? $('bf-selo') : ehNatal() ? $('nt-selo') : null;
+  if (!s) return;
   s.style.setProperty('--bf-escala', 1);
   const w = s.offsetWidth || 150;
   if (innerWidth < 992) { s.style.setProperty('--bf-x', 'auto'); s.style.setProperty('--bf-dir', '.5rem'); s.style.setProperty('--bf-escala', .62); return; }
@@ -2225,6 +2232,63 @@ function textoBlack() {
   if (d == null || d < 0) return '';
   return d === 0 ? 'hoje é o dia da Black!' : d === 1 ? 'amanhã é o dia da Black, ' + dataCurta(state.config.blackFriday) : 'faltam ' + d + ' dias pro dia da Black, ' + dataCurta(state.config.blackFriday);
 }
+
+/* ---------- campanha Natal Embracon (dezembro) ----------
+   Ligada por config.campanha = "natal" e a data do Natal em config.natal. Mantém os temas claro e vermelho;
+   neve caindo, pisca-pisca no alto, guirlanda no placar, a bola de Natal pendurada e a contagem até o dia 25. */
+function ehNatal() { return state.config.campanha === 'natal'; }
+function diasNatal() {
+  const c = state.config;
+  return ehNatal() && ehData(c.natal) ? dias(hojeISO(), c.natal) : null;
+}
+function textoNatal() {
+  const d = diasNatal();
+  if (d == null || d < 0) return '';
+  return d === 0 ? 'Feliz Natal, Anália Franco!' : d === 1 ? 'Amanhã é Natal!' : 'Faltam ' + d + ' dias pro Natal';
+}
+/* floco em vetor: seis braços com ramos; três desenhos que se alternam */
+const FLOCOS = [
+  '<svg viewBox="-50 -50 100 100"><g id="b"><path d="M0 0V-44M0-16l-10-10M0-16l10-10M0-30l-7-7M0-30l7-7"/></g><use href="#b" transform="rotate(60)"/><use href="#b" transform="rotate(120)"/><use href="#b" transform="rotate(180)"/><use href="#b" transform="rotate(240)"/><use href="#b" transform="rotate(300)"/><circle r="5"/></svg>',
+  '<svg viewBox="-50 -50 100 100"><g id="c"><path d="M0-6V-44M-8-38L0-44L8-38M0-22l-12-9M0-22l12-9"/></g><use href="#c" transform="rotate(60)"/><use href="#c" transform="rotate(120)"/><use href="#c" transform="rotate(180)"/><use href="#c" transform="rotate(240)"/><use href="#c" transform="rotate(300)"/><path d="M0-9 7.8-4.5v9L0 9l-7.8-4.5v-9z"/></svg>',
+  '<svg viewBox="-50 -50 100 100"><g id="d"><path d="M0 0V-42M0-12l-6-6 6-6 6 6zM0-34l-6-6M0-34l6-6"/></g><use href="#d" transform="rotate(60)"/><use href="#d" transform="rotate(120)"/><use href="#d" transform="rotate(180)"/><use href="#d" transform="rotate(240)"/><use href="#d" transform="rotate(300)"/></svg>'
+];
+/* os ids dos <g> se repetem entre cópias; cada floco ganha ids próprios para o <use> achar o seu */
+let flocoN = 0;
+function floco(i) { const n = ++flocoN; return FLOCOS[i % FLOCOS.length].replace(/id="(\w)"/g, 'id="$1' + n + '"').replace(/href="#(\w)"/g, 'href="#$1' + n + '"'); }
+function encherNeve(box, qtd) {
+  if (!box || box.childElementCount) return;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  let html = '';
+  for (let i = 0; i < qtd; i++) {
+    const grande = i % 7 === 0, tam = grande ? rnd(1.2, 1.9) : i % 3 ? rnd(.35, .7) : rnd(.7, 1.2);
+    const dur = rnd(11, 22) * (grande ? 1.35 : 1), atraso = -rnd(0, dur);
+    const estilo = '--x:' + rnd(0, 100).toFixed(2) + 'vw;--t:' + tam.toFixed(2) + 'rem;--d:' + dur.toFixed(1) + 's;--a:' + atraso.toFixed(1) + 's;--v:' + rnd(-6, 6).toFixed(1) + 'vw;--g:' + rnd(-200, 200).toFixed(0) + 'deg;--o:' + (grande ? rnd(.4, .65) : rnd(.35, .85)).toFixed(2);
+    html += i % 3 === 0 || grande ? '<i class="nt-floco" style="' + estilo + '">' + floco(i) + '</i>' : '<i class="nt-ponto" style="' + estilo + '"></i>';
+  }
+  box.innerHTML = html;
+}
+function montarNatal() {
+  if (montarNatal.feito) return;
+  montarNatal.feito = true;
+  encherNeve($('nt-neve'), semMovimento ? 0 : innerWidth < 700 ? 26 : 54);
+  const luzes = $('nt-luzes');
+  if (luzes && !luzes.childElementCount) {
+    /* fio do pisca-pisca: catenárias entre ganchos; lâmpadas penduradas no ponto mais baixo de cada arco e entre eles */
+    const vaos = innerWidth < 700 ? 5 : 9, cores = ['r', 'b', 'o', 'r', 'v', 'b', 'o', 'r', 'b'];
+    let d = '', lamp = '';
+    for (let i = 0; i < vaos; i++) {
+      const x0 = i / vaos * 100, x1 = (i + 1) / vaos * 100, xm = (x0 + x1) / 2;
+      d += (i ? '' : 'M0 2 ') + 'Q' + xm.toFixed(2) + ' 26 ' + x1.toFixed(2) + ' 2 ';
+      for (const [f, k] of [[.18, 0], [.5, 1], [.82, 2]]) {
+        const x = x0 + (x1 - x0) * f, y = (2 + 48 * f * (1 - f)) / 30 * 100;   // ponto no arco do vão, em % da altura
+        const cor = cores[(i * 3 + k) % cores.length];
+        lamp += '<i class="nt-lamp nt-' + cor + '" style="--lx:' + x.toFixed(2) + '%;--ly:' + y.toFixed(2) + '%;--la:' + ((i * 3 + k) % 4) + '"></i>';
+      }
+    }
+    luzes.innerHTML = '<svg class="nt-fio" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="' + d + '"/></svg>' + lamp;
+  }
+}
+if (raiz.dataset.campanha === 'natal') { encherNeve(document.querySelector('.nt-neve-load'), semMovimento ? 0 : 34); }
 
 /* ---------- tipo da cota: chips com ícone (imóvel, auto, pesados, serviços) ---------- */
 const ICONE_COTA = {
@@ -2253,7 +2317,11 @@ function contagem() {
   const bfd = diasBlack();
   if (bfd != null && bfd > 0) { fim = new Date(c.blackFriday + 'T00:00:00'); rotBf = 'Dia da Black em'; }
   else if (bfd === 0) { fim = new Date(c.blackFriday + 'T23:59:59'); rotBf = 'Hoje é dia da Black'; }
-  caixa.classList.toggle('bf', !!rotBf);
+  const ntd = diasNatal();
+  if (ntd != null && ntd > 0) { fim = new Date(c.natal + 'T00:00:00'); rotBf = 'Natal em'; }
+  else if (ntd === 0) { fim = new Date(c.natal + 'T23:59:59'); rotBf = 'Feliz Natal'; }
+  caixa.classList.toggle('bf', !!rotBf && ehBlack());
+  caixa.classList.toggle('nt', !!rotBf && ehNatal());
   const resta = fim ? fim - Date.now() : -1;
   if (state.modo === 'carregando' || !(resta > 0)) { caixa.hidden = true; return; }
   if (caixa.hidden) { caixa.hidden = false; if (!semMovimento) { caixa.classList.remove('entra'); void caixa.offsetWidth; caixa.classList.add('entra'); } }
@@ -2261,7 +2329,7 @@ function contagem() {
   const ultimo = c.prazo === hojeISO();
   const rot = rotBf || (ultimo ? (resta < 3600e3 ? 'Reta final' : 'Último dia') : 'Fim do ciclo');
   if ($('fc-rot').textContent !== rot) $('fc-rot').textContent = rot;
-  caixa.classList.toggle('urgente', ultimo || bfd === 0);
+  caixa.classList.toggle('urgente', ultimo || bfd === 0 || ntd === 0);
   rolar($('fc-num'), (d ? d + 'd ' : '') + doisDig(Math.floor(s % 86400 / 3600)) + ':' + doisDig(Math.floor(s % 3600 / 60)) + ':' + doisDig(s % 60));
 }
 
@@ -2325,6 +2393,9 @@ function conteudosTarja(r) {
   const bfd = diasBlack();
   if (bfd != null && bfd >= 0) lista.push({ rot: 'Black Embracon', nome: bfd === 0 ? 'Hoje é o dia da Black' : bfd === 1 ? 'Amanhã é o dia da Black' : 'Faltam ' + bfd + ' dias pro dia da Black', valorTxt: 'BLACK',
     info: dataCurta(c.blackFriday) + ' · meta de ' + curto(c.meta) + ' no mês', black: true });
+  const ntd = diasNatal();
+  if (ntd != null && ntd >= 0) lista.push({ rot: 'Natal Embracon', nome: ntd === 0 ? 'Feliz Natal, Anália Franco!' : ntd === 1 ? 'Amanhã é Natal' : 'Faltam ' + ntd + ' dias pro Natal', valorTxt: ntd === 0 ? 'NATAL' : ntd + (ntd === 1 ? ' dia' : ' dias'),
+    info: 'Dezembro é mês de realizar sonhos · meta de ' + curto(c.meta) + ' no mês', natal: true });
   if (c.meta && r.total > 0) lista.push({ rot: r.falta > 0 ? 'Rumo à meta' : 'Meta batida', nome: curto(r.total) + ' conquistados', valorTxt: pctTxt(Math.floor(r.total / c.meta * 1000) / 10),
     info: [r.media && r.passados > 1 ? 'média de ' + curto(r.media) + ' por dia' : '', r.marco.proximo ? 'próximo marco ' + curto(r.marco.proximo) : 'meta de ' + curto(c.meta) + ' batida'].filter(Boolean).join(' · ') });
   return lista;
@@ -2365,6 +2436,7 @@ function mostrarTarja(t) {
   box.getAnimations({ subtree: true }).forEach(a => a.cancel());
   box.classList.toggle('virou', !!t.novo);
   box.classList.toggle('bf', !!t.black);
+  box.classList.toggle('nt', !!t.natal);
   $('tarja-rot').textContent = t.rot;
   $('tarja-nome').textContent = t.nome;
   if (t.vip) $('tarja-nome').append(seloVip({ cargo: true }));

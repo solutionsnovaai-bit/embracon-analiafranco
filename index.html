@@ -18,7 +18,8 @@
 <link rel="stylesheet" href="assets/telas.css">
 <link rel="stylesheet" href="assets/apetrechos.css">
 <link rel="stylesheet" href="assets/black.css">
-<script>try{var r=document.documentElement,t=localStorage.getItem("ranking-tema"),c=localStorage.getItem("ranking-campanha");if(c){r.dataset.campanha=c;r.dataset.tema="vermelho";var b=localStorage.getItem("ranking-tema-bf")||(t==="vermelho"?"black":"vermelho");if(b==="black")r.dataset.modo="black"}else if(t==="vermelho")r.dataset.tema="vermelho"}catch(e){}</script>
+<link rel="stylesheet" href="assets/natal.css">
+<script>try{var r=document.documentElement,t=localStorage.getItem("ranking-tema"),c=localStorage.getItem("ranking-campanha");if(c)r.dataset.campanha=c;if(c==="black-friday"){r.dataset.tema="vermelho";var b=localStorage.getItem("ranking-tema-bf")||(t==="vermelho"?"black":"vermelho");if(b==="black")r.dataset.modo="black"}else if(t==="vermelho")r.dataset.tema="vermelho"}catch(e){}</script>
 </head>
 <body>
 <div class="load" id="load" role="status" aria-label="Carregando o ranking">
@@ -31,9 +32,11 @@
     </div>
     <p class="load-tag">Ranking da franquia Anália Franco</p>
     <p class="bf-load" aria-hidden="true"><b>Black</b> Embracon <span>Novembro</span></p>
+    <p class="nt-load" aria-hidden="true"><b>Natal</b> Embracon <span>Dezembro</span></p>
     <div class="load-progresso"><span class="load-barra"><i></i></span><b class="load-pct" id="load-pct">0%</b></div>
   </div>
   <i class="load-lamina" id="load-lamina"></i>
+  <div class="nt-neve nt-neve-load" aria-hidden="true"></div>
 </div>
 <script>
 /* a intro espera as peças do logo (máscaras) e as fontes para começar do zero, inteira; no máximo 2 s de espera */
@@ -79,9 +82,11 @@ Promise.all(fs).then(function(){requestAnimationFrame(function(){requestAnimatio
   <div class="telas" id="telas">
   <section class="tela tela-ranking" data-tela="ranking" id="tela-ranking" aria-label="Ranking">
 
+  <div class="nt-guirlanda" aria-hidden="true"></div>
   <section class="placar" aria-labelledby="placar-rotulo">
     <div class="mao placar-mao" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="m4"></i></div>
     <span class="bf-marca" aria-hidden="true">BLACK</span>
+    <span class="nt-marca" aria-hidden="true">NATAL</span>
     <div class="placar-cab">
       <div class="placar-num">
         <span class="rotulo" id="placar-rotulo">Crédito vendido</span>
@@ -275,6 +280,11 @@ Promise.all(fs).then(function(){requestAnimationFrame(function(){requestAnimatio
     <i class="tarja-tempo" id="tarja-tempo"></i>
   </div>
 </div>
+
+<!-- Natal Embracon (dezembro): neve caindo, pisca-pisca no alto e a bola de Natal pendurada (o app.js monta flocos e lâmpadas) -->
+<div class="nt-neve" id="nt-neve" aria-hidden="true"></div>
+<div class="nt-luzes" id="nt-luzes" aria-hidden="true"></div>
+<div class="nt-selo" id="nt-selo" aria-hidden="true"><i class="nt-bola"></i><em class="nt-sub">Feliz Natal</em></div>
 
 <!-- Black Embracon: etiqueta preta pendurada no alto da tela, o tempo todo (posição acertada pelo app.js) -->
 <div class="bf-selo" id="bf-selo" aria-hidden="true"><i class="bf-fio"></i><div class="bf-etiqueta"><i class="bf-furo"></i><span class="bf-txt"><b>Black</b><strong>Embracon</strong></span><em>Novembro</em><i class="bf-brilho"></i></div></div>

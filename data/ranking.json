@@ -1,18 +1,17 @@
 {
-  "atualizadoEm": "2026-11-03T13:45:00-03:00",
-  "recarregar": "2026-11-26 16:55",
+  "atualizadoEm": "2026-12-08T12:00:00-03:00",
+  "recarregar": "2026-12-08 12:00",
   "config": {
     "unidade": "Anália Franco",
     "meta": 20000000,
     "metaConsultor": 2000000,
-    "ciclo": "Black Embracon · Novembro",
-    "inicio": "2026-11-01",
-    "prazo": "2026-11-30",
+    "ciclo": "Natal Embracon · Dezembro",
+    "inicio": "2026-12-01",
+    "prazo": "2026-12-31",
     "exemplo": false,
     "metaEquipe": 0,
-    "campanha": "black-friday",
-    "blackFriday": "2026-11-27",
-    "cotasExtra": { "imovel": 2, "auto": 1 }
+    "campanha": "natal",
+    "natal": "2026-12-25"
   },
   "consultores": [
     {"id":"camily-dias","nome":"Camily Dias","equipe":"Esquadrão Alpha","foto":"assets/consultores/camily-dias.jpg"},

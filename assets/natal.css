@@ -1,0 +1,115 @@
+/* ==========================================================================
+   Natal Embracon (dezembro)
+   Liga com config.campanha = "natal" no data/ranking.json (o painel marca <html data-campanha="natal">).
+   Os temas claro e vermelho continuam valendo. O Natal entra por cima:
+   pisca-pisca no alto da tela, guirlanda coroando o placar, bola de Natal pendurada,
+   neve caindo atrás dos cartões e contagem até o dia 25 na faixa.
+   As peças fotográficas (guirlanda e bola) ficam em assets/natal/; os flocos são vetor (app.js).
+   Tudo anda só com transform e opacity, para rodar leve na TV.
+   ========================================================================== */
+
+.nt-load,.nt-marca,.nt-guirlanda,.nt-neve,.nt-luzes,.nt-selo{display:none}
+
+:root[data-campanha="natal"]{
+  --nt-carmim:#A3101A;      /* crimson: o vermelho fundo do veludo */
+  --nt-carmim-2:#6E0A12;
+  --nt-ouro:#D6B26A;        /* champanhe das tampas e do fio */
+  --nt-fio:#14301F;         /* fio do pisca-pisca, verde quase preto */
+  --nt-floco:rgba(163,16,26,.26);
+  --nt-ponto:rgba(163,16,26,.16);
+  --nt-luzes-h:clamp(2.6rem,4.2vw,3.6rem);
+}
+:root[data-campanha="natal"][data-tema="vermelho"]{
+  --nt-floco:rgba(255,255,255,.6);
+  --nt-ponto:rgba(255,255,255,.55);
+  --nt-fio:#3B0508;
+}
+
+/* espaço para o pisca-pisca não cobrir o logo */
+:root[data-campanha="natal"] .app{padding-top:calc(var(--nt-luzes-h) + .6rem)}
+
+/* ---------- neve: atrás dos cartões (o conteúdo continua legível), à frente do fundo ---------- */
+:root[data-campanha="natal"] .nt-neve{display:block;position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
+.nt-floco,.nt-ponto{position:absolute;top:-3rem;left:var(--x);width:var(--t);height:var(--t);opacity:var(--o);will-change:transform;
+  animation:nt-cai var(--d) linear var(--a) infinite}
+.nt-floco svg{display:block;width:100%;height:100%;fill:var(--nt-floco);stroke:var(--nt-floco);stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;
+  animation:nt-gira calc(var(--d) * 1.6) linear var(--a) infinite}
+.nt-ponto{width:calc(var(--t) * .42);height:calc(var(--t) * .42);border-radius:50%;background:var(--nt-ponto)}
+@keyframes nt-cai{
+  0%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(var(--v),55vh,0)}
+  100%{transform:translate3d(calc(var(--v) * -.4),calc(100vh + 6rem),0)}
+}
+@keyframes nt-gira{from{transform:rotate(var(--g))}to{transform:rotate(calc(var(--g) + 360deg))}}
+
+/* ---------- pisca-pisca: fio em arcos no alto da tela, lâmpadas que acendem em ondas ---------- */
+:root[data-campanha="natal"] .nt-luzes{display:block;position:fixed;z-index:8;top:0;left:0;right:0;height:var(--nt-luzes-h);pointer-events:none}
+.nt-fio{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.nt-fio path{fill:none;stroke:var(--nt-fio);stroke-width:2.2;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.nt-lamp{position:absolute;left:var(--lx);top:var(--ly);width:clamp(.62rem,.95vw,.85rem);aspect-ratio:.66;margin-left:calc(clamp(.62rem,.95vw,.85rem) / -2);
+  border-radius:50% 50% 50% 50% / 38% 38% 62% 62%;background:radial-gradient(circle at 38% 30%,#FFFFFF 0 12%,var(--c) 45%,var(--c2) 100%);
+  transform-origin:50% 0;transform:translateY(.32rem) rotate(calc((var(--la) - 1.5) * 9deg));
+  box-shadow:0 0 .55rem .12rem var(--glow),0 0 1.6rem .3rem var(--glow-2);
+  animation:nt-pisca 3.6s ease-in-out calc(var(--la) * -.9s) infinite}
+.nt-lamp::before{content:"";position:absolute;left:22%;right:22%;top:-.3rem;height:.38rem;border-radius:2px 2px 1px 1px;background:linear-gradient(90deg,#1E3B2A,#3C6B50 50%,#1E3B2A);box-shadow:none}
+.nt-r{--c:#FF3B42;--c2:#B70E17;--glow:rgba(255,59,66,.85);--glow-2:rgba(255,40,50,.35)}
+.nt-b{--c:#FFF7E6;--c2:#F0D9A8;--glow:rgba(255,246,224,.95);--glow-2:rgba(255,236,190,.4)}
+.nt-o{--c:#FFCB57;--c2:#C98A12;--glow:rgba(255,203,87,.9);--glow-2:rgba(255,190,60,.38)}
+.nt-v{--c:#3FDA82;--c2:#0E7A3F;--glow:rgba(63,218,130,.85);--glow-2:rgba(40,200,110,.32)}
+@keyframes nt-pisca{
+  0%,100%{opacity:1;filter:brightness(1.08)}
+  45%{opacity:.38;filter:brightness(.7)}
+  55%{opacity:.38;filter:brightness(.7)}
+}
+
+/* ---------- guirlanda coroando o placar ---------- */
+:root[data-campanha="natal"] .nt-guirlanda{display:block;position:relative;z-index:3;height:clamp(4.2rem,7.4vw,6.6rem);
+  margin:-.4rem calc(clamp(.25rem,1vw,.9rem) * -1) calc(clamp(4.2rem,7.4vw,6.6rem) * -.52);pointer-events:none;
+  background:url("natal/guirlanda.webp") center top/auto 100% repeat-x;filter:drop-shadow(0 .7rem .9rem rgba(70,6,12,.28));
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 2.2%,#000 97.8%,transparent);mask-image:linear-gradient(90deg,transparent,#000 2.2%,#000 97.8%,transparent)}
+:root[data-campanha="natal"][data-tema="vermelho"] .nt-guirlanda{filter:drop-shadow(0 .8rem 1rem rgba(60,4,8,.45))}
+:root[data-campanha="natal"] .placar{padding-top:calc(clamp(1.25rem,3vw,2.25rem) + clamp(1.6rem,3vw,2.6rem))}
+
+/* "NATAL" vazado ao fundo do placar */
+:root[data-campanha="natal"] .placar>.nt-marca{display:block;position:absolute;z-index:0;right:3%;bottom:-.18em;font:900 clamp(6rem,15vw,13rem)/1 var(--display);font-stretch:70%;
+  letter-spacing:.02em;color:transparent;-webkit-text-stroke:2px rgba(163,16,26,.07);pointer-events:none;user-select:none}
+:root[data-campanha="natal"][data-tema="vermelho"] .placar>.nt-marca{-webkit-text-stroke-color:rgba(255,255,255,.09)}
+
+/* ---------- bola de Natal pendurada (posição acertada pelo app.js, igual à etiqueta da Black) ---------- */
+:root[data-campanha="natal"] .nt-selo{display:grid;justify-items:center;position:fixed;z-index:9;top:0;left:var(--bf-x,auto);right:var(--bf-dir,auto);width:8.2rem;pointer-events:none;
+  transform-origin:50% 0;transform:scale(var(--bf-escala,1));animation:nt-balanca 5.5s ease-in-out infinite}
+.nt-bola{display:block;width:100%;aspect-ratio:444/757;background:url("natal/bola.webp") center top/contain no-repeat;
+  filter:drop-shadow(0 1rem 1.1rem rgba(70,6,12,.35))}
+.nt-sub{margin-top:-.35rem;padding:.42rem .8rem .46rem;border-radius:999px;background:var(--nt-carmim);color:#FFFFFF;white-space:nowrap;
+  font:800 .74rem/1 var(--display);font-stretch:88%;letter-spacing:.04em;box-shadow:0 .5rem 1rem -.3rem rgba(70,6,12,.5)}
+:root[data-campanha="natal"][data-tema="vermelho"] .nt-sub{background:#FFFFFF;color:var(--nt-carmim)}
+@keyframes nt-balanca{0%,100%{rotate:-2.4deg}50%{rotate:2.4deg}}
+
+/* ---------- abertura ---------- */
+:root[data-campanha="natal"] .nt-load{display:inline-flex;align-items:baseline;gap:.4rem;margin:.9rem 0 0;padding:.5rem 1rem;background:var(--nt-carmim);color:#FFFFFF;border-radius:999px;
+  font:800 .9rem/1 var(--display);font-stretch:88%;letter-spacing:.06em;animation:tag .9s var(--ease) 1.7s both}
+.nt-load b{font-weight:900}
+.nt-load span{font:700 .62rem/1 var(--body);letter-spacing:.24em;text-transform:uppercase;color:#FFD3D5}
+:root[data-campanha="natal"][data-tema="vermelho"] .nt-load{background:#FFFFFF;color:var(--nt-carmim)}
+:root[data-campanha="natal"][data-tema="vermelho"] .nt-load span{color:#B70E17}
+:root[data-campanha="natal"] .nt-neve-load{display:block;position:absolute;inset:0;z-index:0}
+:root[data-campanha="natal"] .load-in{position:relative;z-index:1}
+
+/* ---------- contagem até o Natal na faixa ---------- */
+:root[data-campanha="natal"] .faixa-conta.nt{background:var(--nt-carmim);color:#FFFFFF}
+:root[data-campanha="natal"] .faixa-conta.nt .fc-rot{color:#FFD3D5;opacity:1}
+:root[data-campanha="natal"] .faixa-conta.nt .fc-crono{color:#FFFFFF}
+
+/* ---------- tarja do Natal ---------- */
+:root[data-campanha="natal"] .tarja.nt .tarja-rot{background:var(--nt-carmim);color:#FFFFFF}
+:root[data-campanha="natal"] .tarja.nt .tarja-valor{color:var(--nt-carmim);font-stretch:78%}
+:root[data-campanha="natal"][data-tema="vermelho"] .tarja.nt .tarja-valor{color:#FFFFFF}
+:root[data-campanha="natal"] .tarja.nt .tarja-foto{background:var(--nt-carmim) url("natal/bola.webp") center 30%/62% auto no-repeat}
+
+@media (max-width:991px){
+  :root[data-campanha="natal"] .nt-selo{width:5.6rem}
+}
+@media (prefers-reduced-motion:reduce){
+  :root[data-campanha="natal"] :is(.nt-selo,.nt-lamp){animation:none!important}
+  :root[data-campanha="natal"] .nt-neve{display:none}
+}
