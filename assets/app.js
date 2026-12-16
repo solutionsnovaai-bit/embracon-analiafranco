@@ -30,7 +30,7 @@ const DEMO = {
   config: { meta: 21000000, metaConsultor: 2000000, metaEquipe: 7000000, unidade: 'Anália Franco' },
   consultores: [
     ['camily-dias', 'Camily Dias', 'Esquadrão Alpha'], ['claudia-lino', 'Claudia Lino', 'Esquadrão Alpha'],
-    ['sula-teixeira', 'Sula Teixeira', 'Esquadrão Alpha'], ['jackson-jotan', 'Jackson Jotan', 'Esquadrão Alpha'], ['igor-araujo', 'Igor Araújo', 'Esquadrão Alpha'],
+    ['sula-teixeira', 'Sula Teixeira', 'Esquadrão Alpha'], ['jackson-jotan', 'Jackson Jotan', 'Esquadrão Alpha'], ['igor-araujo', 'Igor Araújo', 'Esquadrão Alpha'], ['izabella-nascimento', 'Izabella Nascimento', 'Esquadrão Alpha'],
     ['antonio-pimentel', 'Antônio Pimentel', 'Esquadrão Alpha'], ['diana-trindade', 'Diana Trindade', 'Esquadrão Alpha'],
     ['alex-sandro', 'Alex Sandro', 'Artilheiros'], ['edvan-fernandes', 'Edvan Fernandes', 'Artilheiros'],
     ['enzo-santorelli', 'Enzo Santorelli', 'Artilheiros'], ['pedro-lucas', 'Pedro Lucas', 'Artilheiros'],
@@ -620,6 +620,7 @@ const GORROS = {
   'assets/consultores/gabriel-caseri.jpg': [24, -40, 86, 17],
   'assets/consultores/igor-araujo.jpg': [5.8, -43.2, 98.0, 12],
   'assets/consultores/isabella-oliveira.jpg': [15.1, -18.6, 75.6, 12],
+  'assets/consultores/izabella-nascimento.jpg': [9.5, -27.8, 82.2, 12],
   'assets/consultores/jackson-jotan.jpg': [1.6, -48.8, 98.0, 12],
   'assets/consultores/juliana-delgado.jpg': [4.9, -43.5, 98.0, 12],
   'assets/consultores/lais-berloni.jpg': [9.9, -32.8, 82.9, 12],
@@ -1120,9 +1121,13 @@ function dadosDaPlanilha(texto, cadastro) {
   /* foto e identificador vêm do cadastro (data/ranking.json), pelo nome escrito igual */
   const doCadastro = new Map();
   for (const p of Array.isArray(b.consultores) ? b.consultores : []) if (p && p.nome) { doCadastro.set(normNome(p.nome), p); if (p.id) doCadastro.set('#' + p.id, p); }
+  /* "apelidos": outras grafias do mesmo nome que podem aparecer na planilha; no painel sai sempre o nome do cadastro */
+  const apelidos = new Map();
+  for (const p of new Set(doCadastro.values())) for (const a of Array.isArray(p.apelidos) ? p.apelidos : []) apelidos.set(normNome(a), p);
   const consultores = [], vendas = [], usados = new Set(), repasses = [];
   for (const l of linhas.slice(ini)) {
-    const nome = String(l[col.nome] || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    let nome = String(l[col.nome] || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (apelidos.has(normNome(nome))) nome = apelidos.get(normNome(nome)).nome;
     if (!nome || ERRO_PLANILHA.test(nome)) continue;
     const cad = doCadastro.get(normNome(nome)) || doCadastro.get('#' + slug(nome));
     /* quem saiu da franquia (cadastro com "saiu": true) não aparece mais; as vendas dele passam
