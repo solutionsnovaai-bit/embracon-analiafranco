@@ -34,12 +34,10 @@ const DEMO = {
     ['antonio-pimentel', 'Antônio Pimentel', 'Esquadrão Alpha'], ['diana-trindade', 'Diana Trindade', 'Esquadrão Alpha'],
     ['alex-sandro', 'Alex Sandro', 'Artilheiros'], ['edvan-fernandes', 'Edvan Fernandes', 'Artilheiros'],
     ['enzo-santorelli', 'Enzo Santorelli', 'Artilheiros'], ['pedro-lucas', 'Pedro Lucas', 'Artilheiros'],
-    ['ricardo-neves', 'Ricardo Neves', 'Artilheiros'], ['tamyres-reis', 'Tamyres Reis', 'Artilheiros'],
-    ['isabella-oliveira', 'Isabella Oliveira', 'Artilheiros'],
+    ['ricardo-neves', 'Ricardo Neves', 'Artilheiros'],
     ['bruno-marques', 'Bruno Marques', 'Lekos'], ['matheus-detilio', 'Matheus Detilio', 'Lekos'],
     ['lais-berloni', 'Lais Berloni', 'Lekos'], ['mateus-sales', 'Mateus Sales', 'Lekos'],
-    ['gabriel-caseri', 'Gabriel Caseri', 'Lekos'], ['juliana-delgado', 'Juliana Delgado', 'Lekos'],
-    ['stephanie-martins', 'Stephanie Martins', 'Lekos']
+    ['gabriel-caseri', 'Gabriel Caseri', 'Lekos'], ['juliana-delgado', 'Juliana Delgado', 'Lekos']
   ]
 };
 const SEM_EQUIPE = 'Sem equipe';
@@ -173,7 +171,7 @@ function aplicar(dados) {
      fica fora da lista de consultores até ter venda (ver calcular). O supervisor ganha o cargo e a foto da supervisão. */
   state.consultores = new Map();
   for (const p of Array.isArray(d.consultores) ? d.consultores : []) {
-    if (!p || typeof p !== 'object' || p.saiu === true) continue;
+    if (!p || typeof p !== 'object' || (p.saiu === true && p.somaNaEquipe !== true)) continue;
     const nome = String(p.nome || '').trim().slice(0, 60);
     if (!nome) continue;
     const id = String(p.id || slug(nome)), sup = supPorNome.get(normNome(nome));
@@ -181,7 +179,7 @@ function aplicar(dados) {
     if (sup && !cargo) cargo = limparCargo((sup.cargo || 'Supervisão') + ' ' + sup.equipe);
     if (sup && sup.foto) foto = sup.foto;
     /* a direção da franquia (oculto) soma só no total da franquia, nunca numa equipe */
-    state.consultores.set(id, { id, nome, equipe: p.oculto === true && p.lider !== true ? '' : limparEquipe(p.equipe), cargo, foto, oculto: p.oculto === true, lider: p.lider === true, fora: p.fora === true, exibir: String(p.exibir || '').trim().slice(0, 60) });
+    state.consultores.set(id, { id, nome, equipe: p.oculto === true && p.lider !== true ? '' : limparEquipe(p.equipe), cargo, foto, oculto: p.oculto === true, lider: p.lider === true, fora: p.fora === true || (p.saiu === true && p.somaNaEquipe === true), exibir: String(p.exibir || '').trim().slice(0, 60) });
   }
   /* quem supervisiona uma equipe sempre aparece em "Direção e liderança", mesmo sem linha na planilha */
   const nomesCad = new Set([...state.consultores.values()].map(p => normNome(p.nome)));
@@ -200,7 +198,7 @@ function exportar() {
   return {
     atualizadoEm: new Date().toISOString(),
     config: { ...state.config },
-    consultores: [...state.consultores.values()].map(p => ({ id: p.id, nome: p.nome, ...(p.equipe ? { equipe: p.equipe } : {}), ...(p.cargo ? { cargo: p.cargo } : {}), ...(p.oculto ? { oculto: true } : {}), ...(p.lider ? { lider: true } : {}), ...(p.exibir ? { exibir: p.exibir } : {}), ...(p.foto ? { foto: p.foto } : {}) })),
+    consultores: [...state.consultores.values()].map(p => ({ id: p.id, nome: p.nome, ...(p.equipe ? { equipe: p.equipe } : {}), ...(p.cargo ? { cargo: p.cargo } : {}), ...(p.oculto ? { oculto: true } : {}), ...(p.lider ? { lider: true } : {}), ...(p.fora ? { fora: true } : {}), ...(p.exibir ? { exibir: p.exibir } : {}), ...(p.foto ? { foto: p.foto } : {}) })),
     supervisores: [...state.supervisores.values()].map(s => ({ equipe: s.equipe, nome: s.nome, ...(s.cargo ? { cargo: s.cargo } : {}), ...(s.foto ? { foto: s.foto } : {}) })),
     vendas: [...state.vendas].sort((a, b) => a.ordem - b.ordem).map(v => ({ consultor: v.consultor, valor: v.valor, categoria: v.categoria, ...(v.data ? { data: v.data } : {}), ...(v.cotas > 1 ? { cotas: v.cotas } : {}) }))
   };
@@ -291,21 +289,22 @@ function calcular() {
   }
   const media = passados > 0 ? total / passados : null;
   const marco = marcos(total, c.meta);
-  const feed = [...ciclo].sort((a, b) => (b.data || '').localeCompare(a.data || '') || b.ordem - a.ordem);
+  const feed = ciclo.filter(v => !state.consultores.get(v.consultor).fora).sort((a, b) => (b.data || '').localeCompare(a.data || '') || b.ordem - a.ordem);
   /* todo mundo com o vendido no ciclo, do maior para o menor: base do pódio, das telas de equipe e do mural */
   const cotasPor = new Map(), tiposPor = new Map();
   for (const v of ciclo) {
     cotasPor.set(v.consultor, (cotasPor.get(v.consultor) || 0) + v.cotas);
     const tp = tiposPor.get(v.consultor) || {}; tp[v.categoria] = (tp[v.categoria] || 0) + v.cotas; tiposPor.set(v.consultor, tp);
   }
-  const pessoas = [...state.consultores.values()].map(p => ({ id: p.id, nome: p.nome, equipe: p.equipe, cargo: p.cargo, oculto: p.oculto, foto: p.foto, valor: cicloPor.get(p.id) || 0, cotas: cotasPor.get(p.id) || 0, tipos: tiposPor.get(p.id) || {} }))
-    .filter(p => !p.oculto && !p.fora && (!p.cargo || p.valor > 0))
+  const pessoasComCotas = [...state.consultores.values()].map(p => ({ id: p.id, nome: p.nome, equipe: p.equipe, cargo: p.cargo, oculto: p.oculto, fora: p.fora, foto: p.foto, valor: cicloPor.get(p.id) || 0, cotas: cotasPor.get(p.id) || 0, tipos: tiposPor.get(p.id) || {} }))
+    .filter(p => !p.oculto && (!p.cargo || p.valor > 0));
+  const pessoas = pessoasComCotas.filter(p => !p.fora)
     .sort((a, b) => b.valor - a.valor || b.cotas - a.cotas || a.nome.localeCompare(b.nome, 'pt-BR'));
   const diretoria = [...state.consultores.values()].filter(p => p.oculto || /\bceo\b/i.test(p.cargo || '')).sort((a, b) => (b.oculto ? 1 : 0) - (a.oculto ? 1 : 0))
     .map(p => ({ id: p.id, nome: p.nome, exibir: p.exibir, cargo: p.cargo, oculto: p.oculto, lider: p.lider, equipe: p.equipe, foto: p.foto, valor: cicloPor.get(p.id) || 0, cotas: cotasPor.get(p.id) || 0, tipos: tiposPor.get(p.id) || {} }));
   for (const e of equipes) e.venderam = pessoas.filter(p => (p.equipe || SEM_EQUIPE) === e.nome && p.valor > 0).length;
   const lideres = pessoas.filter(l => l.valor > 0);
-  return { total, porCat, cotasCat, linhas, equipes, lideres, pessoas, diretoria, venderam, quadro, ideal, restantes, passados, media, marco, feed,cotas: ciclo.reduce((s, v) => s + v.cotas, 0) + cotasExtra, falta: Math.max(c.meta - total, 0), somaFiltro: base.reduce((s, v) => s + v.valor, 0) };
+  return { total, porCat, cotasCat, linhas, equipes, lideres, pessoas, pessoasComCotas, diretoria, venderam, quadro, ideal, restantes, passados, media, marco, feed,cotas: ciclo.reduce((s, v) => s + v.cotas, 0) + cotasExtra, falta: Math.max(c.meta - total, 0), somaFiltro: base.reduce((s, v) => s + v.valor, 0) };
 }
 
 /* ---------- pintura ---------- */
@@ -817,7 +816,7 @@ function pintarEqCotas(r) {
   lista.textContent = '';
   const maior = Math.max(...eqs.map(e => e.valor), 1);
   eqs.forEach((e, n) => {
-    const tipos = {}, cotas = r.pessoas.filter(p => p.equipe === e.nome).reduce((t, p) => { for (const k in p.tipos) tipos[k] = (tipos[k] || 0) + p.tipos[k]; return t + p.cotas; }, 0);
+    const tipos = {}, cotas = r.pessoasComCotas.filter(p => p.equipe === e.nome).reduce((t, p) => { for (const k in p.tipos) tipos[k] = (tipos[k] || 0) + p.tipos[k]; return t + p.cotas; }, 0);
     const av = el('span', { class: 'avatar eqc-av' });
     if (e.sup) pintarAvatar(av, e.sup); else av.append(el('span', { class: 'av-ini', text: iniciais(e.nome) }));
     const barra = el('i', { class: 'eqc-barra' }); barra.style.setProperty('--w', (e.valor / maior * 100) + '%');
@@ -1004,7 +1003,7 @@ function proximoAviso() {
   const v = filaAviso.shift();
   if (!v) { avisando = false; return; }
   const p = state.consultores.get(v.consultor);
-  if (!p) { proximoAviso(); return; }
+  if (!p || p.fora) { proximoAviso(); return; }
   avisando = true;
   const f = $('flash');
   $('flash-nome').textContent = p.nome;
@@ -1678,6 +1677,7 @@ function vendasDoDia() {
     const e = dia.equipes.get(p.equipe);
     if (!e) continue;
     e.valor += v.valor; e.cotas += v.cotas; e.tipos[v.categoria] += v.cotas;
+    if (p.fora) continue;
     const x = e.pessoas.get(p.id) || { p, valor: 0, cotas: 0, tipos: {} };
     x.valor += v.valor; x.cotas += v.cotas; x.tipos[v.categoria] = (x.tipos[v.categoria] || 0) + v.cotas;
     e.pessoas.set(p.id, x);
@@ -2480,7 +2480,7 @@ function checarLider(antes, novas) {
   const ant = state.consultores.get(antes);
   tarja.fila = tarja.fila.filter(t => !t.novo || t.marco);
   tarja.fila.unshift({ rot: 'Novo líder do ciclo', nome: l.nome, valor: l.valor, foto: l.foto, vip: !!l.cargo, coroa: true, novo: true,
-    info: [rotulo(l), ant ? 'passou ' + primeiroNome(ant.nome) : ''].filter(Boolean).join(' · ') });
+    info: [rotulo(l), ant && !ant.fora ? 'passou ' + primeiroNome(ant.nome) : ''].filter(Boolean).join(' · ') });
 }
 /* marco batido: uma venda nova passou de um milhão redondo (ou fechou a meta) e entra a tarja vermelha com chuva de mãozinhas */
 function checarMarco(totalAntes, novas) {
